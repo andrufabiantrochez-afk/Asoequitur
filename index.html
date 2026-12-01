@@ -361,26 +361,41 @@
       </div>
     </section>
 
-    <!-- ==================== PESTAÑA 4: TURNOS Y EDITOR ==================== -->
+    <!-- ==================== PESTAÑA 4: TURNOS Y CALENDARIO AGENDADOR ==================== -->
     <section id="view-shifts" class="hidden space-y-3">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📅 Malla de Turnos</h2>
-          <select id="shifts-month-select" onchange="renderShiftsCalendar()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold"></select>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">📅 Agenda de Turnos</h2>
+            <p class="text-[10px] text-slate-500">Toca un día para editar su turno</p>
+          </div>
+          <select id="shifts-month-select" onchange="renderShiftsCalendar()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold capitalize"></select>
         </div>
 
+        <!-- Leyenda compacta -->
         <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
-          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Par: Nacional</span>
-          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Impar: Internacional</span>
-          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">Obligatorio</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Libre / Opcional</span>
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">NAC: Par</span>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">INT: Impar</span>
+          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">Obligatorio</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Libre / Opcional</span>
         </div>
 
-        <p class="text-[11px] text-slate-500">Toca cualquier día del calendario para editar un turno puntual sin cambiar la norma general.</p>
+        <!-- Cabecera de días de la semana -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-500 dark:text-slate-400 pt-1">
+          <div>LUN</div>
+          <div>MAR</div>
+          <div>MIÉ</div>
+          <div>JUE</div>
+          <div>VIE</div>
+          <div>SÁB</div>
+          <div>DOM</div>
+        </div>
 
-        <div id="shifts-calendar-grid" class="grid grid-cols-2 gap-2"></div>
+        <!-- Cuadrícula del calendario -->
+        <div id="shifts-calendar-grid" class="grid grid-cols-7 gap-1"></div>
       </div>
 
+      <!-- Editor Permanente del Patrón de Rotación -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">⚙️ Editor de Patrón de Rotación (Norma Fija)</h3>
@@ -469,7 +484,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE REALTIME DATABASE (SDK COMPATIBLE PARA USO DIRECTO) -->
+  <!-- FIREBASE REALTIME DATABASE -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -1218,38 +1233,66 @@
         : `<p class="text-slate-400 text-center py-2">Sin gastos registrados en este periodo.</p>`;
     }
 
+    function getShortShiftLabel(shiftName) {
+      if (shiftName === "Recibida") return "Recib.";
+      if (shiftName === "Madrugada") return "Madrug.";
+      if (shiftName === "Trasnocho") return "Trasn.";
+      return shiftName;
+    }
+
     function renderShiftsCalendar() {
       const monthVal = document.getElementById("shifts-month-select").value;
       const [year, month] = monthVal.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
-      const grid = document.getElementById("shifts-calendar-grid");
-      const weekDays = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      const firstDayJs = new Date(year, month - 1, 1).getDay(); // 0=Dom, 1=Lun...
+      const leadingEmpty = firstDayJs === 0 ? 6 : firstDayJs - 1;
 
+      const grid = document.getElementById("shifts-calendar-grid");
       let html = "";
+
+      // Celdas vacías iniciales para alinear con LUN - DOM
+      for (let i = 0; i < leadingEmpty; i++) {
+        html += `<div class="min-h-[68px] rounded-xl bg-slate-100/50 dark:bg-slate-800/20 border border-dashed border-slate-200/60 dark:border-slate-800/60"></div>`;
+      }
+
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const dt = new Date(year, month - 1, d);
         const shift = getShiftForDate(dateStr);
         const isOverride = Boolean(appState.overrides && appState.overrides[dateStr]);
+        const isSelected = dateStr === activeDateStr;
 
-        const borderClass = shift.mandatory
-          ? "border-rose-400 dark:border-rose-700"
-          : (shift.shift === "Libre" ? "border-emerald-300 dark:border-emerald-800" : "border-slate-200 dark:border-slate-800");
+        let cardStyle = "bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700";
+        let shiftTextStyle = "text-slate-800 dark:text-slate-100";
+
+        if (shift.mandatory) {
+          cardStyle = "bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800";
+          shiftTextStyle = "text-rose-700 dark:text-rose-300";
+        } else if (shift.shift === "Libre") {
+          cardStyle = "bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/70";
+          shiftTextStyle = "text-emerald-700 dark:text-emerald-300";
+        }
+
+        const ringClass = isSelected ? "ring-2 ring-brand-600 dark:ring-sky-400" : "";
+        const pierTag = shift.isEven
+          ? `<span class="text-[8px] font-extrabold px-1 py-0.2 rounded bg-blue-600 text-white leading-tight">NAC</span>`
+          : `<span class="text-[8px] font-extrabold px-1 py-0.2 rounded bg-amber-500 text-white leading-tight">INT</span>`;
 
         html += `
-          <div onclick="openOverrideModal('${dateStr}')" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border ${borderClass} cursor-pointer active:scale-95 transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold">${d} ${weekDays[dt.getDay()]}</span>
-              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded text-white ${shift.isEven ? "bg-blue-600" : "bg-amber-600"}">${shift.pier.slice(0, 3).toUpperCase()}</span>
+          <div onclick="openOverrideModal('${dateStr}')" class="min-h-[68px] p-1.5 rounded-xl border ${cardStyle} ${ringClass} flex flex-col justify-between cursor-pointer active:scale-95 transition select-none">
+            <div class="flex items-center justify-between gap-0.5">
+              <span class="text-[11px] font-extrabold leading-none ${shift.mandatory ? "text-rose-700 dark:text-rose-300" : "text-slate-800 dark:text-slate-100"}">${d}</span>
+              ${pierTag}
             </div>
-            <p class="text-xs font-bold mt-1 ${shift.shift === "Libre" ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
-              ${shift.shift} ${isOverride ? "✏️" : ""}
-            </p>
-            <p class="text-[10px] font-semibold ${shift.mandatory ? "text-rose-600" : "text-slate-400"}">
-              ${shift.mandatory ? "● Obligatorio" : "○ Opcional"}
-            </p>
+            <div class="my-0.5">
+              <p class="text-[10px] font-extrabold leading-tight truncate ${shiftTextStyle}">${getShortShiftLabel(shift.shift)}</p>
+            </div>
+            <div class="flex items-center justify-between text-[8px] font-bold leading-none">
+              <span class="${shift.mandatory ? "text-rose-600 dark:text-rose-400" : "text-slate-400"}">${shift.mandatory ? "OBLIG." : (shift.shift === "Libre" ? "LIBRE" : "OPC.")}</span>
+              ${isOverride ? "<span>✏️</span>" : "<span></span>"}
+            </div>
           </div>`;
       }
+
       grid.innerHTML = html;
       renderPatternEditor();
     }

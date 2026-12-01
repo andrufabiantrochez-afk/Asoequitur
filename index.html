@@ -37,25 +37,21 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    html, body {
-      max-width: 100vw;
-      overflow-x: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    /* Scroll limpio y funcional en el Libro Excel */
-    .excel-scroll-box {
-      max-height: 62vh;
+    html {
       overflow-y: auto;
-      overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    .excel-scroll-box::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    body {
+      width: 100%;
+      overflow-x: clip;
+      overflow-y: visible;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    .excel-scroll-box::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.5);
-      border-radius: 9999px;
+    .table-horizontal-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
     }
     .tab-btn.active {
       color: #0284c7;
@@ -67,7 +63,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200">
 
   <!-- ENCABEZADO SUPERIOR -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 py-2.5 shadow-sm">
@@ -87,7 +83,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <!-- Botón Respaldo JSON -->
         <button onclick="openBackupModal()" title="Respaldo y Seguridad de Datos" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
@@ -95,7 +90,6 @@
             <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
           </svg>
         </button>
-        <!-- Botón Tema Claro / Oscuro -->
         <button id="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar Tema" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700">
           <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -188,10 +182,8 @@
           </div>
         </div>
 
-        <!-- Botones Rápidos Dinámicos según Divisa -->
         <div id="quick-amounts-grid" class="grid grid-cols-4 gap-2"></div>
 
-        <!-- Campo Libre -->
         <div class="flex items-center gap-2">
           <select id="custom-currency-select" class="hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-xs font-bold">
             <option value="CAD">CAD ($)</option>
@@ -204,7 +196,7 @@
         </div>
       </div>
 
-      <!-- Registrar Gasto (Selector Desplegable Compacto) -->
+      <!-- Registrar Gasto -->
       <div id="expense-card" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2.5">
         <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">➖ Registrar Gasto del Turno</h3>
         <div class="space-y-2">
@@ -231,17 +223,16 @@
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">📋 Movimientos de Hoy</h3>
           <span id="today-count-badge" class="text-[11px] font-bold text-slate-500">0 registros</span>
         </div>
-        <div id="today-transactions-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+        <div id="today-transactions-list" class="space-y-1.5"></div>
       </div>
 
-      <!-- Cierre de Caja y Verificador de Bolsillo (100% Vertical para Celular) -->
+      <!-- Cierre de Caja y Verificador de Bolsillo -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">🔒 Cierre de Caja Diario</h3>
           <span id="closed-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Abierto</span>
         </div>
 
-        <!-- Totales Calculados -->
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
             <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">Propinas</p>
@@ -261,7 +252,6 @@
           Divisas recibidas hoy: 0 USD | 0 EUR
         </p>
 
-        <!-- Verificador de Bolsillo (Diseño apilado limpio sin desbordamiento) -->
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
           <p class="text-xs font-bold text-slate-700 dark:text-slate-200">👛 Verificador de Efectivo en Bolsillo</p>
           <div>
@@ -294,7 +284,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-2.5">
         <div>
           <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Libro Diario (Formato Excel)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Control día por día de ingresos, gastos y turnos</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Desliza hacia abajo para ver hasta el día 31 o hacia el lado para ver montos</p>
         </div>
         <div class="flex items-center gap-2">
           <select id="excel-month-select" onchange="renderExcelTable()" class="flex-1 min-w-0 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100"></select>
@@ -304,11 +294,11 @@
         </div>
       </div>
 
-      <!-- Tabla con Scroll Vertical y Horizontal fluido -->
+      <!-- Tabla fluida sin bloqueo de altura -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div class="excel-scroll-box">
+        <div class="table-horizontal-wrap">
           <table class="w-full text-left border-collapse min-w-[560px]">
-            <thead class="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th class="py-2.5 px-3">Día / Fecha</th>
                 <th class="py-2.5 px-2">Muelle</th>
@@ -340,7 +330,6 @@
         </div>
       </div>
 
-      <!-- KPIs Principales -->
       <div class="grid grid-cols-2 gap-2.5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800">
           <p class="text-[11px] font-bold text-slate-500">Ganancia Neta Periodo</p>
@@ -354,19 +343,16 @@
         </div>
       </div>
 
-      <!-- Divisas Físicas Acumuladas -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800">
         <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mb-2">💵 Divisas Físicas Recogidas en el Periodo</h3>
         <div id="stat-currencies-box" class="grid grid-cols-4 gap-1.5 text-center text-xs font-bold"></div>
       </div>
 
-      <!-- Comparativa Muelle Nacional vs Internacional -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 space-y-2">
         <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100">🛫 Rendimiento por Muelle</h3>
         <div id="stat-piers-box" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- Desglose de Gastos por Categoría -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 space-y-2">
         <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100">🧾 Desglose de Gastos</h3>
         <div id="stat-expenses-box" class="space-y-1.5 text-xs"></div>
@@ -375,14 +361,12 @@
 
     <!-- ==================== PESTAÑA 4: TURNOS Y EDITOR ==================== -->
     <section id="view-shifts" class="hidden space-y-3">
-      <!-- Calendario Visual del Mes -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📅 Malla de Turnos</h2>
           <select id="shifts-month-select" onchange="renderShiftsCalendar()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-xs font-bold"></select>
         </div>
 
-        <!-- Leyenda de Colores -->
         <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
           <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Par: Nacional</span>
           <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Impar: Internacional</span>
@@ -395,7 +379,6 @@
         <div id="shifts-calendar-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
 
-      <!-- Editor Permanente del Patrón de Rotación -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">⚙️ Editor de Patrón de Rotación (Norma Fija)</h3>
@@ -407,7 +390,7 @@
           <input type="date" id="pattern-anchor-date" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold" />
         </div>
 
-        <div id="pattern-steps-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        <div id="pattern-steps-list" class="space-y-2"></div>
 
         <div class="flex gap-2">
           <button onclick="addPatternStep()" class="flex-1 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs">+ Añadir Día al Ciclo</button>
@@ -484,7 +467,6 @@
   </div>
 
   <script>
-    // ==================== CONFIGURACIÓN PWA E ÍCONO ====================
     (function setupPWA() {
       const manifest = {
         name: "AeroControl Pro - ASOEQUITUR",
@@ -506,26 +488,25 @@
       document.getElementById("manifest-link").setAttribute("href", URL.createObjectURL(blob));
     })();
 
-    // ==================== ESTADO Y ALMACENAMIENTO ====================
     const STORAGE_KEY = "aerocontrol_asq_v1";
 
     const DEFAULT_PATTERN = [
-      { shift: "Recibida", mandatory: true },   // Día 1 (Ej: 4 Dic - Par Nacional)
-      { shift: "Recibida", mandatory: false },  // Día 2 (5 Dic - Impar Int)
-      { shift: "Madrugada", mandatory: false }, // Día 3 (6 Dic - Par Nac)
-      { shift: "Rampa", mandatory: false },     // Día 4 (7 Dic - Impar Int)
-      { shift: "Rampa", mandatory: true },      // Día 5 (8 Dic - Par Nac)
-      { shift: "Recibida", mandatory: false },  // Día 6 (9 Dic - Impar Int)
-      { shift: "Madrugada", mandatory: false }, // Día 7 (10 Dic - Par Nac)
-      { shift: "Rampa", mandatory: false },     // Día 8 (11 Dic - Impar Int)
-      { shift: "Trasnocho", mandatory: true },  // Día 9 (12 Dic - Par Nac)
-      { shift: "Trasnocho", mandatory: false }, // Día 10 (13 Dic - Impar Int)
-      { shift: "Madrugada", mandatory: false }, // Día 11 (14 Dic - Par Nac)
-      { shift: "Recibida", mandatory: false },  // Día 12 (15 Dic - Impar Int)
-      { shift: "Libre", mandatory: false },     // Día 13 (16 Dic - Libre 1)
-      { shift: "Libre", mandatory: false },     // Día 14 (17 Dic - Libre 2)
-      { shift: "Libre", mandatory: false },     // Día 15 (18 Dic - Libre 3)
-      { shift: "Libre", mandatory: false }      // Día 16 (19 Dic - Libre 4)
+      { shift: "Recibida", mandatory: true },
+      { shift: "Recibida", mandatory: false },
+      { shift: "Madrugada", mandatory: false },
+      { shift: "Rampa", mandatory: false },
+      { shift: "Rampa", mandatory: true },
+      { shift: "Recibida", mandatory: false },
+      { shift: "Madrugada", mandatory: false },
+      { shift: "Rampa", mandatory: false },
+      { shift: "Trasnocho", mandatory: true },
+      { shift: "Trasnocho", mandatory: false },
+      { shift: "Madrugada", mandatory: false },
+      { shift: "Recibida", mandatory: false },
+      { shift: "Libre", mandatory: false },
+      { shift: "Libre", mandatory: false },
+      { shift: "Libre", mandatory: false },
+      { shift: "Libre", mandatory: false }
     ];
 
     let appState = loadState();
@@ -551,7 +532,7 @@
         console.error(e);
       }
       return {
-        theme: "light", // Modo claro por defecto
+        theme: "light",
         rates: { USD: 4100, EUR: 4400, CAD: 2950, CLP: 4.2 },
         anchorDate: "2026-12-04",
         pattern: DEFAULT_PATTERN,
@@ -564,7 +545,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     }
 
-    // ==================== TEMA CLARO / OSCURO ====================
     function applyTheme() {
       const isDark = appState.theme === "dark";
       document.documentElement.classList.toggle("dark", isDark);
@@ -578,7 +558,6 @@
       applyTheme();
     }
 
-    // ==================== UTILIDADES DE FECHA Y TURNOS ====================
     function getTodayLocalStr() {
       const now = new Date();
       const y = now.getFullYear();
@@ -645,7 +624,6 @@
       return appState.days[dateStr];
     }
 
-    // ==================== RENDER VISTA HOY / CAJA ====================
     function onDateChange(val) {
       if (!val) return;
       activeDateStr = val;
@@ -665,7 +643,6 @@
       const dayRec = ensureDayRecord(activeDateStr);
       const shiftInfo = getShiftForDate(activeDateStr);
 
-      // Banner turno de hoy
       const pierBadge = document.getElementById("today-pier-badge");
       pierBadge.textContent = shiftInfo.isEven ? "Muelle Nacional (Día Par)" : "Muelle Internacional (Día Impar)";
       pierBadge.className = `inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded text-white ${shiftInfo.isEven ? "bg-blue-600" : "bg-amber-600"}`;
@@ -681,14 +658,12 @@
         mandBadge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300";
       }
 
-      // Preview de mañana
       const nextDt = parseLocalDate(activeDateStr);
       nextDt.setDate(nextDt.getDate() + 1);
       const nextInfo = getShiftForDate(formatDateStr(nextDt));
       document.getElementById("tomorrow-shift-preview").innerHTML =
         `Mañana toca: <strong>Muelle ${nextInfo.pier}</strong> · Turno <strong>${nextInfo.shift}</strong> (${nextInfo.mandatory ? "Obligatorio" : "Opcional"})`;
 
-      // Estado No asistí
       const btnNoAsisti = document.getElementById("btn-no-asisti");
       if (dayRec.absent) {
         btnNoAsisti.textContent = "✓ No asistí (Activado)";
@@ -698,7 +673,6 @@
         btnNoAsisti.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700";
       }
 
-      // Cargar tasas en inputs
       document.getElementById("rate-USD").value = appState.rates.USD;
       document.getElementById("rate-EUR").value = appState.rates.EUR;
       document.getElementById("rate-CAD").value = appState.rates.CAD;
@@ -948,13 +922,11 @@
       alert(`Cierre guardado.\nHoy ganaste ${formatCOP(totals.netCOP)} netos.`);
     }
 
-    // ==================== PESTAÑA 2: LIBRO EXCEL ====================
     function populateMonthSelectors() {
       const selectors = ["excel-month-select", "stats-month-select", "shifts-month-select"];
       const baseDate = parseLocalDate(activeDateStr);
       const options = [];
 
-      // Genera meses desde 3 meses atrás hasta 12 meses adelante
       for (let offset = -3; offset <= 12; offset++) {
         const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + offset, 1);
         const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -1043,7 +1015,6 @@
       a.click();
     }
 
-    // ==================== PESTAÑA 3: ESTADÍSTICAS ====================
     function setStatsFilter(filter) {
       statsFilter = filter;
       document.querySelectorAll(".stat-filter-btn").forEach(btn => {
@@ -1067,7 +1038,7 @@
         startDay = 16;
       } else if (statsFilter === "week") {
         const activeDt = parseLocalDate(activeDateStr);
-        const dayOfWeek = activeDt.getDay(); // 0 Dom
+        const dayOfWeek = activeDt.getDay();
         const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
         const startDt = new Date(activeDt);
         startDt.setDate(activeDt.getDate() + mondayOffset);
@@ -1145,7 +1116,6 @@
         : `<p class="text-slate-400 text-center py-2">Sin gastos registrados en este periodo.</p>`;
     }
 
-    // ==================== PESTAÑA 4: TURNOS Y EDITOR ====================
     function renderShiftsCalendar() {
       const monthVal = document.getElementById("shifts-month-select").value;
       const [year, month] = monthVal.split("-").map(Number);
@@ -1226,7 +1196,6 @@
       alert("✅ Norma permanente guardada. Todos los meses se han actualizado.");
     }
 
-    // ==================== MODALES ====================
     function openOverrideModal(dateStr) {
       const shift = getShiftForDate(dateStr);
       document.getElementById("override-date-key").value = dateStr;
@@ -1299,13 +1268,13 @@
       reader.readAsText(file);
     }
 
-    // ==================== NAVEGACIÓN ENTRE PESTAÑAS ====================
     function switchTab(tabName) {
       ["hoy", "excel", "stats", "shifts"].forEach(name => {
         document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tabName);
         document.getElementById(`nav-${name}`).classList.toggle("active", name === tabName);
       });
 
+      window.scrollTo({ top: 0, behavior: "instant" });
       populateMonthSelectors();
       if (tabName === "hoy") renderTodayView();
       if (tabName === "excel") renderExcelTable();
@@ -1313,7 +1282,6 @@
       if (tabName === "shifts") renderShiftsCalendar();
     }
 
-    // ==================== INICIALIZACIÓN ====================
     applyTheme();
     populateMonthSelectors();
     renderTodayView();

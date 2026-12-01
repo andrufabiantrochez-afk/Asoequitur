@@ -78,7 +78,10 @@
             <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">AeroControl <span class="text-brand-600 dark:text-sky-400">Pro</span></h1>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-300">ASOEQUITUR</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Gestión &amp; Turnos Aeropuerto</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="cloud-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            <p id="cloud-status-text" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Local + Nube</p>
+          </div>
         </div>
       </div>
 
@@ -294,7 +297,6 @@
         </div>
       </div>
 
-      <!-- Tabla fluida sin bloqueo de altura -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="table-horizontal-wrap">
           <table class="w-full text-left border-collapse min-w-[560px]">
@@ -455,8 +457,9 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-4 space-y-3 border border-slate-200 dark:border-slate-800 shadow-xl">
       <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">💾 Seguridad y Respaldo de Datos</h3>
       <p class="text-xs text-slate-600 dark:text-slate-300">
-        Todos tus registros de noviembre, diciembre y meses futuros se guardan automáticamente en la memoria interna de tu dispositivo sin borrarse al cambiar de mes. Descarga un respaldo periódicamente por seguridad:
+        Tus registros y normas se guardan en tu dispositivo y se sincronizan en Firebase Realtime Database (aerocontrol-asoequitur). También puedes descargar un archivo JSON cuando quieras:
       </p>
+      <button onclick="syncNowToCloud()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">☁ Sincronizar Ahora con Firebase</button>
       <button onclick="downloadBackupJSON()" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-extrabold text-xs">⬇ Descargar Respaldo Completo (.JSON)</button>
       <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
         <label class="block text-xs font-bold mb-1">Restaurar desde archivo .JSON:</label>
@@ -465,6 +468,10 @@
       <button onclick="closeBackupModal()" class="w-full py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Cerrar</button>
     </div>
   </div>
+
+  <!-- FIREBASE REALTIME DATABASE (SDK COMPATIBLE PARA USO DIRECTO) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     (function setupPWA() {
@@ -489,6 +496,7 @@
     })();
 
     const STORAGE_KEY = "aerocontrol_asq_v1";
+    const DB_PATH = "aerocontrol_asq_v1/main_state";
 
     const DEFAULT_PATTERN = [
       { shift: "Recibida", mandatory: true },
@@ -513,36 +521,124 @@
     let activeDateStr = getTodayLocalStr();
     let selectedCurrency = "COP";
     let statsFilter = "month";
+    let rtdbRef = null;
+
+    function normalizeState(parsed) {
+      return {
+        theme: parsed.theme || "light",
+        rates: parsed.rates || { USD: 4100, EUR: 4400, CAD: 2950, CLP: 4.2 },
+        anchorDate: parsed.anchorDate || "2026-12-04",
+        pattern: parsed.pattern && parsed.pattern.length ? parsed.pattern : DEFAULT_PATTERN,
+        overrides: parsed.overrides || {},
+        days: parsed.days || {}
+      };
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            theme: parsed.theme || "light",
-            rates: parsed.rates || { USD: 4100, EUR: 4400, CAD: 2950, CLP: 4.2 },
-            anchorDate: parsed.anchorDate || "2026-12-04",
-            pattern: parsed.pattern && parsed.pattern.length ? parsed.pattern : DEFAULT_PATTERN,
-            overrides: parsed.overrides || {},
-            days: parsed.days || {}
-          };
+          return normalizeState(JSON.parse(raw));
         }
       } catch (e) {
         console.error(e);
       }
-      return {
-        theme: "light",
-        rates: { USD: 4100, EUR: 4400, CAD: 2950, CLP: 4.2 },
-        anchorDate: "2026-12-04",
-        pattern: DEFAULT_PATTERN,
-        overrides: {},
-        days: {}
-      };
+      return normalizeState({});
+    }
+
+    function setCloudStatus(stateType, msg) {
+      const dot = document.getElementById("cloud-status-dot");
+      const text = document.getElementById("cloud-status-text");
+      if (!dot || !text) return;
+      text.textContent = msg;
+      if (stateType === "ok") {
+        dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-500";
+      } else if (stateType === "warn") {
+        dot.className = "inline-block w-2 h-2 rounded-full bg-amber-400";
+      } else {
+        dot.className = "inline-block w-2 h-2 rounded-full bg-rose-500";
+      }
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (rtdbRef) {
+        rtdbRef.set(appState)
+          .then(() => setCloudStatus("ok", "Sincronizado con Firebase"))
+          .catch(() => setCloudStatus("warn", "Guardado local (revisar reglas DB)"));
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyCS0NHQCRnIh_G07Wv_F66cN71716ga604",
+          authDomain: "aerocontrol-asoequitur.firebaseapp.com",
+          databaseURL: "https://aerocontrol-asoequitur-default-rtdb.firebaseio.com",
+          projectId: "aerocontrol-asoequitur",
+          storageBucket: "aerocontrol-asoequitur.firebasestorage.app",
+          messagingSenderId: "938902320898",
+          appId: "1:938902320898:web:a72ae6916248f076309b6b",
+          measurementId: "G-H2DM0Y2V26"
+        };
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        rtdbRef = firebase.database().ref(DB_PATH);
+
+        rtdbRef.once("value")
+          .then(snap => {
+            const cloudData = snap.val();
+            const hasLocalDays = appState.days && Object.keys(appState.days).length > 0;
+            const hasLocalOverrides = appState.overrides && Object.keys(appState.overrides).length > 0;
+
+            if (cloudData && cloudData.days) {
+              appState = normalizeState(cloudData);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+              applyTheme();
+              renderAllActiveViews();
+              setCloudStatus("ok", "Nube conectada");
+            } else if (hasLocalDays || hasLocalOverrides) {
+              rtdbRef.set(appState)
+                .then(() => setCloudStatus("ok", "Datos locales subidos a la nube"))
+                .catch(() => setCloudStatus("warn", "Local activo (revisar reglas DB)"));
+            } else {
+              rtdbRef.set(appState)
+                .then(() => setCloudStatus("ok", "Nube lista"))
+                .catch(() => setCloudStatus("warn", "Local activo (revisar reglas DB)"));
+            }
+          })
+          .catch(() => {
+            setCloudStatus("warn", "Modo local (revisar reglas DB)");
+          });
+      } catch (err) {
+        setCloudStatus("warn", "Modo local");
+      }
+    }
+
+    function syncNowToCloud() {
+      if (!rtdbRef) {
+        alert("La conexión con Firebase no está disponible en este momento.");
+        return;
+      }
+      rtdbRef.set(appState)
+        .then(() => {
+          setCloudStatus("ok", "Sincronizado con Firebase");
+          alert("✅ Datos sincronizados correctamente en Firebase Realtime Database.");
+        })
+        .catch(() => {
+          setCloudStatus("warn", "Revisar reglas de Realtime Database");
+          alert("No se pudo escribir en la nube. Verifica que en Firebase Realtime Database -> Reglas tengas read/write habilitados.");
+        });
+    }
+
+    function renderAllActiveViews() {
+      populateMonthSelectors();
+      renderTodayView();
+      if (!document.getElementById("view-excel").classList.contains("hidden")) renderExcelTable();
+      if (!document.getElementById("view-stats").classList.contains("hidden")) renderStats();
+      if (!document.getElementById("view-shifts").classList.contains("hidden")) renderShiftsCalendar();
     }
 
     function applyTheme() {
@@ -584,7 +680,7 @@
       const isEven = dayOfMonth % 2 === 0;
       const pier = isEven ? "Nacional" : "Internacional";
 
-      if (appState.overrides[dateStr]) {
+      if (appState.overrides && appState.overrides[dateStr]) {
         return {
           pier,
           isEven,
@@ -621,6 +717,8 @@
           closed: false
         };
       }
+      if (!Array.isArray(appState.days[dateStr].incomes)) appState.days[dateStr].incomes = [];
+      if (!Array.isArray(appState.days[dateStr].expenses)) appState.days[dateStr].expenses = [];
       return appState.days[dateStr];
     }
 
@@ -843,20 +941,22 @@
     }
 
     function getDayTotals(dayRec) {
+      const incomes = Array.isArray(dayRec.incomes) ? dayRec.incomes : [];
+      const expenses = Array.isArray(dayRec.expenses) ? dayRec.expenses : [];
       let totalIncomeCOP = 0;
       let totalCOPCash = 0;
       let usd = 0, eur = 0, cad = 0, clp = 0;
 
-      dayRec.incomes.forEach(i => {
-        totalIncomeCOP += i.copValue;
-        if (i.currency === "COP") totalCOPCash += i.amount;
-        if (i.currency === "USD") usd += i.amount;
-        if (i.currency === "EUR") eur += i.amount;
-        if (i.currency === "CAD") cad += i.amount;
-        if (i.currency === "CLP") clp += i.amount;
+      incomes.forEach(i => {
+        totalIncomeCOP += i.copValue || 0;
+        if (i.currency === "COP") totalCOPCash += i.amount || 0;
+        if (i.currency === "USD") usd += i.amount || 0;
+        if (i.currency === "EUR") eur += i.amount || 0;
+        if (i.currency === "CAD") cad += i.amount || 0;
+        if (i.currency === "CLP") clp += i.amount || 0;
       });
 
-      const totalExpenseCOP = dayRec.expenses.reduce((acc, e) => acc + e.amount, 0);
+      const totalExpenseCOP = expenses.reduce((acc, e) => acc + (e.amount || 0), 0);
       const netCOP = totalIncomeCOP - totalExpenseCOP;
 
       return { totalIncomeCOP, totalExpenseCOP, netCOP, totalCOPCash, usd, eur, cad, clp };
@@ -1001,7 +1101,8 @@
         const shift = getShiftForDate(dateStr);
         const rec = appState.days[dateStr] || { incomes: [], expenses: [], absent: false, closed: false };
         const totals = getDayTotals(rec);
-        const expDetails = rec.expenses.map(e => `${e.category}: $${e.amount}${e.note ? ` (${e.note})` : ""}`).join(" | ");
+        const expList = Array.isArray(rec.expenses) ? rec.expenses : [];
+        const expDetails = expList.map(e => `${e.category}: $${e.amount}${e.note ? ` (${e.note})` : ""}`).join(" | ");
         const status = rec.absent ? "No asistió" : (rec.closed ? "Cerrado" : "Pendiente");
 
         csv += `${dateStr};${shift.pier};${shift.shift};${shift.mandatory ? "Si" : "No"};${Math.round(totals.totalIncomeCOP)};${totals.usd};${totals.eur};${Math.round(totals.totalExpenseCOP)};"${expDetails}";${Math.round(totals.netCOP)};${status}\n`;
@@ -1077,8 +1178,9 @@
           }
         }
 
-        rec.expenses.forEach(e => {
-          expByCat[e.category] = (expByCat[e.category] || 0) + e.amount;
+        const expList = Array.isArray(rec.expenses) ? rec.expenses : [];
+        expList.forEach(e => {
+          expByCat[e.category] = (expByCat[e.category] || 0) + (e.amount || 0);
         });
       }
 
@@ -1128,7 +1230,7 @@
         const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const dt = new Date(year, month - 1, d);
         const shift = getShiftForDate(dateStr);
-        const isOverride = Boolean(appState.overrides[dateStr]);
+        const isOverride = Boolean(appState.overrides && appState.overrides[dateStr]);
 
         const borderClass = shift.mandatory
           ? "border-rose-400 dark:border-rose-700"
@@ -1193,7 +1295,7 @@
       saveState();
       renderShiftsCalendar();
       renderTodayView();
-      alert("✅ Norma permanente guardada. Todos los meses se han actualizado.");
+      alert("✅ Norma permanente guardada en tu dispositivo y en Firebase.");
     }
 
     function openOverrideModal(dateStr) {
@@ -1255,7 +1357,7 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && imported.days) {
-            appState = imported;
+            appState = normalizeState(imported);
             saveState();
             location.reload();
           } else {
@@ -1285,6 +1387,7 @@
     applyTheme();
     populateMonthSelectors();
     renderTodayView();
+    initFirebaseSync();
   </script>
 </body>
 </html>

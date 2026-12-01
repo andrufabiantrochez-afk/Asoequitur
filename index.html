@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AeroControl" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M104 64c0-3.5-2.8-6.4-6.3-6.7L72 55 52 25h-8l10 30-21 2-8-11h-6l5 18-5 18h6l8-11 21 2-10 30h8l20-30 25.7-2.3c3.5-.3 6.3-3.2 6.3-6.7z'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M104 64c0-3.5-2.8-6.4-6.3-6.7L72 55 52 25h-8l10 30-21 2-8-11h-6l5 18-5 18h6l8-11 21 2-10 30h8l20-30 25.7-2.3c3.5-.3 6.3-3.2 6.3-6.7z'/%3E%3C/svg%3E" />
+  <link id="favicon-link" rel="icon" type="image/png" href="1005705220.png" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="1005705220.png" />
   <link rel="manifest" id="pwa-manifest" />
-  <title>AeroControl Pro | Gestión de Equipajero</title>
+  <title>AeroControl Pro | ASOEQUITUR</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -32,7 +32,12 @@
     }
   </script>
   <style>
-    body {
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
@@ -73,22 +78,23 @@
   </div>
 
   <!-- HEADER SUPERIOR -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
-    <div class="max-w-3xl mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
-          <!-- Icono Avión/Maleta SVG -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-          </svg>
+  <header class="sticky top-0 z-30 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Logo Circular ASOEQUITUR -->
+        <div class="w-11 h-11 rounded-full overflow-hidden bg-white shadow-md border-2 border-sky-500/40 shrink-0 flex items-center justify-center">
+          <img id="app-brand-logo" src="1005705220.png" alt="Logo ASOEQUITUR" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 128 128%27%3E%3Ccircle cx=%2764%27 cy=%2764%27 r=%2762%27 fill=%27%230369a1%27/%3E%3Ctext x=%2764%27 y=%2772%27 font-family=%27sans-serif%27 font-weight=%27bold%27 font-size=%2722%27 fill=%27white%27 text-anchor=%27middle%27%3EASOEQUITUR%3C/text%3E%3C/svg%3E';" class="w-full h-full object-cover" />
         </div>
-        <div>
-          <h1 class="font-extrabold text-base tracking-tight leading-none">AeroControl <span class="text-sky-500">Pro</span></h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Gestión & Turnos Aeropuerto</p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base tracking-tight leading-none truncate">AeroControl <span class="text-sky-500">Pro</span></h1>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[9px] font-extrabold tracking-wider uppercase shrink-0">ASOEQUITUR</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">Gestión & Turnos Aeropuerto</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
         <!-- Botón Backup -->
         <button onclick="openBackupModal()" title="Respaldo de datos" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -109,238 +115,236 @@
   </header>
 
   <!-- CONTENEDOR PRINCIPAL -->
-  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4">
+  <main class="w-full max-w-3xl mx-auto px-3 sm:px-4 pt-3.5 overflow-x-hidden">
 
     <!-- ========================================================= -->
     <!-- PESTAÑA 1: REGISTRO HOY (OPERACIÓN RÁPIDA Y CIERRE)       -->
     <!-- ========================================================= -->
-    <section id="tab-hoy" class="space-y-4">
+    <section id="tab-hoy" class="space-y-3.5 w-full min-w-0">
       
       <!-- Selector de Fecha Rápido -->
-      <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <button onclick="changeSelectedDate(-1)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+      <div class="flex items-center justify-between gap-1 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full">
+        <button onclick="changeSelectedDate(-1)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
         </button>
         
-        <div class="flex flex-col items-center">
-          <div class="flex items-center gap-2">
-            <input type="date" id="active-date-picker" onchange="setSelectedDate(this.value)" class="bg-transparent font-bold text-sm sm:text-base text-center focus:outline-none cursor-pointer" />
-          </div>
-          <span id="active-date-human" class="text-xs text-slate-500 dark:text-slate-400 capitalize font-medium">Cargando fecha...</span>
+        <div class="flex flex-col items-center min-w-0 flex-1 px-1">
+          <input type="date" id="active-date-picker" onchange="setSelectedDate(this.value)" class="w-full max-w-[165px] bg-transparent font-bold text-sm text-center focus:outline-none cursor-pointer" />
+          <span id="active-date-human" class="text-[11px] text-slate-500 dark:text-slate-400 capitalize font-medium truncate max-w-full">Cargando fecha...</span>
         </div>
 
-        <button onclick="changeSelectedDate(1)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+        <button onclick="changeSelectedDate(1)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
         </button>
       </div>
 
       <!-- Banner del Turno de Hoy y Adelanto de Mañana -->
-      <div id="today-shift-banner" class="rounded-2xl p-4 border shadow-sm transition-all">
+      <div id="today-shift-banner" class="rounded-2xl p-3.5 sm:p-4 border shadow-sm transition-all w-full min-w-0">
         <!-- Renderizado dinámico por JS -->
       </div>
 
       <!-- Barra de Asistencia + Tasa de Cambio -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
         <!-- Control de Asistencia -->
-        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Asistencia del día</p>
-            <p id="attendance-status-text" class="text-sm font-semibold text-emerald-500 mt-0.5">Asistí / Trabajando</p>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Asistencia del día</p>
+            <p id="attendance-status-text" class="text-sm font-semibold text-emerald-500 mt-0.5 truncate">Asistí / Trabajando</p>
           </div>
-          <button id="btn-toggle-absent" onclick="toggleAbsentDay()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition tap-btn">
-            Marcar "No asistí"
+          <button id="btn-toggle-absent" onclick="toggleAbsentDay()" class="px-3 py-2 rounded-xl text-xs font-bold transition tap-btn shrink-0">
+            No asistí hoy
           </button>
         </div>
 
         <!-- Tasa de Cambio Rápida -->
-        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <button onclick="toggleRatesPanel()" class="w-full flex items-center justify-between text-left">
-            <div>
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tasas Divisas (Hoy)</p>
-              <p id="rates-summary-text" class="text-xs font-semibold text-sky-500 mt-0.5">USD: $4.100 | EUR: $4.450</p>
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 min-w-0">
+          <button onclick="toggleRatesPanel()" class="w-full flex items-center justify-between gap-2 text-left">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tasas Divisas (Hoy)</p>
+              <p id="rates-summary-text" class="text-xs font-semibold text-sky-500 mt-0.5 truncate">USD: $4.100 | EUR: $4.450</p>
             </div>
-            <span class="text-xs bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg font-semibold">Ajustar ▾</span>
+            <span class="text-xs bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg font-semibold shrink-0">Ajustar ▾</span>
           </button>
           <div id="rates-panel" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5">
-            <div>
+            <div class="min-w-0">
               <label class="text-[11px] text-slate-500 block mb-1">1 USD en COP</label>
-              <input type="number" id="rate-usd" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+              <input type="number" id="rate-usd" onchange="updateRates()" class="w-full min-w-0 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="text-[11px] text-slate-500 block mb-1">1 EUR en COP</label>
-              <input type="number" id="rate-eur" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+              <input type="number" id="rate-eur" onchange="updateRates()" class="w-full min-w-0 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="text-[11px] text-slate-500 block mb-1">1 CAD en COP</label>
-              <input type="number" id="rate-cad" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+              <input type="number" id="rate-cad" onchange="updateRates()" class="w-full min-w-0 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="text-[11px] text-slate-500 block mb-1">1 CLP en COP</label>
-              <input type="number" step="0.1" id="rate-clp" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+              <input type="number" step="0.1" id="rate-clp" onchange="updateRates()" class="w-full min-w-0 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
           </div>
         </div>
       </div>
 
       <!-- ZONA DE REGISTRO RÁPIDO (Se deshabilita si marcó "No asistí") -->
-      <div id="active-operations-wrapper" class="space-y-4">
+      <div id="active-operations-wrapper" class="space-y-3.5 w-full min-w-0">
         
         <!-- PANEL TAP & GO DE PROPINAS / SERVICIOS -->
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-bold text-sm uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Registrar Servicio (Propina)
+        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="font-bold text-xs sm:text-sm uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span> Registrar Servicio
             </h2>
-            <span id="service-counter-badge" class="text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-full">0 servicios hoy</span>
+            <span id="service-counter-badge" class="text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-full shrink-0">0 servicios hoy</span>
           </div>
 
           <!-- Selector de Divisa -->
-          <div class="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl mb-3">
-            <button onclick="selectCurrency('COP')" id="curr-btn-COP" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow">COP ($)</button>
-            <button onclick="selectCurrency('USD')" id="curr-btn-USD" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400">USD ($)</button>
-            <button onclick="selectCurrency('EUR')" id="curr-btn-EUR" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400">EUR (€)</button>
-            <button onclick="selectCurrency('OTHER')" id="curr-btn-OTHER" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400">CAD/CLP</button>
+          <div class="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl mb-3 w-full">
+            <button onclick="selectCurrency('COP')" id="curr-btn-COP" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow truncate">COP ($)</button>
+            <button onclick="selectCurrency('USD')" id="curr-btn-USD" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400 truncate">USD ($)</button>
+            <button onclick="selectCurrency('EUR')" id="curr-btn-EUR" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400 truncate">EUR (€)</button>
+            <button onclick="selectCurrency('OTHER')" id="curr-btn-OTHER" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400 truncate">CAD/CLP</button>
           </div>
 
           <!-- Botones Rápidos Dinámicos según Divisa -->
-          <div id="quick-amounts-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-3">
+          <div id="quick-amounts-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-3 w-full">
             <!-- Se llena por JS -->
           </div>
 
           <!-- Selector extra si es OTHER (CAD / CLP) -->
-          <div id="other-currency-selector" class="hidden mb-3 grid grid-cols-2 gap-2">
-            <button onclick="setSubCurrency('CAD')" id="subcurr-CAD" class="py-2 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-sky-500 font-bold text-xs">🇨🇦 Dólar Canadiense (CAD)</button>
-            <button onclick="setSubCurrency('CLP')" id="subcurr-CLP" class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-500 font-bold text-xs">🇨🇱 Peso Chileno (CLP)</button>
+          <div id="other-currency-selector" class="hidden mb-3 grid grid-cols-2 gap-2 w-full">
+            <button onclick="setSubCurrency('CAD')" id="subcurr-CAD" class="py-2 px-1 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-sky-500 font-bold text-[11px] truncate">🇨🇦 Dólar CAD</button>
+            <button onclick="setSubCurrency('CLP')" id="subcurr-CLP" class="py-2 px-1 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-500 font-bold text-[11px] truncate">🇨🇱 Peso CLP</button>
           </div>
 
           <!-- Campo Libre para Otro Valor -->
-          <div class="flex gap-2">
-            <div class="relative flex-1">
-              <span id="custom-curr-prefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
-              <input type="number" id="custom-tip-input" placeholder="Otro valor..." class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-3 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <div class="flex gap-2 w-full min-w-0">
+            <div class="relative flex-1 min-w-0">
+              <span id="custom-curr-prefix" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+              <input type="number" id="custom-tip-input" placeholder="Otro valor..." class="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-7 pr-2.5 py-2.5 text-sm sm:text-base font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
-            <button onclick="addCustomService()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/20 tap-btn transition flex items-center gap-1.5">
-              <span>+ Agregar</span>
+            <button onclick="addCustomService()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-600/20 tap-btn transition flex items-center justify-center shrink-0 text-xs sm:text-sm">
+              + Agregar
             </button>
           </div>
         </div>
 
-        <!-- PANEL DE GASTOS DEL DÍA -->
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-sm uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Registrar Gasto del Turno (COP)
-            </h2>
         <!-- PANEL DE GASTOS DEL DÍA (COMPACTO CON LISTA DESPLEGABLE) -->
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Registrar Gasto (COP)
+        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5 w-full min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span> Registrar Gasto (COP)
             </h2>
-            <span class="text-[11px] text-slate-400 font-medium">Descuenta del cierre</span>
+            <span class="text-[11px] text-slate-400 font-medium shrink-0">Descuenta del cierre</span>
           </div>
 
-          <div class="grid grid-cols-12 gap-2">
+          <div class="grid grid-cols-12 gap-2 w-full">
             <!-- Selector Desplegable Limpio -->
-            <div class="col-span-7 sm:col-span-5">
-              <div class="relative">
-                <select id="expense-category" class="w-full appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-rose-500">
+            <div class="col-span-7 sm:col-span-5 min-w-0">
+              <div class="relative w-full">
+                <select id="expense-category" class="w-full min-w-0 appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-2.5 pr-7 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-rose-500 truncate">
                   <option value="Comida / Bebida">🍽️ Comida / Bebida</option>
                   <option value="Transporte / Parqueadero">🚌 Transporte / Parq.</option>
-                  <option value="Pago de Seguridad Social">🏥 Pago de Seguridad Social</option>
-                  <option value="Cuota de Administración / Asociación">🏢 Cuota de Admin. / Asociación</option>
+                  <option value="Pago de Seguridad Social">🏥 Seguridad Social</option>
+                  <option value="Cuota de Administración / Asociación">🏢 Cuota Admin. / Asoc.</option>
                   <option value="Otro gasto">🧾 Otro gasto</option>
                 </select>
-                <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">▾</span>
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs">▾</span>
               </div>
             </div>
 
             <!-- Monto COP -->
-            <div class="col-span-5 sm:col-span-4 relative">
+            <div class="col-span-5 sm:col-span-4 relative min-w-0">
               <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">$</span>
-              <input type="number" id="expense-amount" placeholder="Monto" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-6 pr-2.5 py-2.5 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-rose-500 outline-none" />
+              <input type="number" id="expense-amount" placeholder="Monto" class="w-full min-w-0 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-6 pr-2 py-2.5 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-rose-500 outline-none" />
             </div>
 
             <!-- Botón Registrar -->
-            <button onclick="addExpense()" class="col-span-12 sm:col-span-3 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-rose-600/20 tap-btn transition text-xs sm:text-sm">
+            <button onclick="addExpense()" class="col-span-12 sm:col-span-3 w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-rose-600/20 tap-btn transition text-xs sm:text-sm">
               - Registrar Gasto
             </button>
           </div>
 
           <!-- Nota Opcional Compacta -->
-          <input type="text" id="expense-note" placeholder="Nota corta opcional (ej: Planilla salud, almuerzo, cuota...)" class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-rose-500" />
+          <input type="text" id="expense-note" placeholder="Nota corta opcional (ej: Planilla salud, almuerzo, cuota...)" class="w-full min-w-0 bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-rose-500" />
         </div>
 
         <!-- LISTA CRONOLÓGICA DE MOVIMIENTOS DEL DÍA -->
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-200">Movimientos Registrados Hoy</h3>
-            <span class="text-xs text-slate-400">Orden cronológico</span>
+        <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-200 truncate">Movimientos Registrados Hoy</h3>
+            <span class="text-[11px] text-slate-400 shrink-0">Cronológico</span>
           </div>
           
-          <div id="daily-movements-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+          <div id="daily-movements-list" class="space-y-2 max-h-72 overflow-y-auto">
             <!-- Lista dinámica -->
           </div>
         </div>
 
-        <!-- CIERRE DE CAJA DIARIO Y VERIFICADOR DE BOLSILLO -->
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-indigo-950/60 text-white p-5 rounded-2xl border border-slate-700/80 shadow-xl">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Resumen & Arqueo</span>
-              <h2 class="text-lg font-extrabold">Cierre de Caja del Día</h2>
+        <!-- CIERRE DE CAJA DIARIO Y VERIFICADOR DE BOLSILLO (100% ADAPTABLE VERTICAL) -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-indigo-950/60 text-white p-3.5 sm:p-5 rounded-2xl border border-slate-700/80 shadow-xl w-full min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400 block">Resumen & Arqueo</span>
+              <h2 class="text-base sm:text-lg font-extrabold truncate">Cierre de Caja del Día</h2>
             </div>
-            <span id="day-closed-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
-              ✓ Cierre Verificado
+            <span id="day-closed-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0">
+              ✓ Verificado
             </span>
           </div>
 
-          <!-- Totales -->
-          <div class="grid grid-cols-3 gap-2 bg-black/25 p-3 rounded-xl mb-4 text-center">
-            <div>
-              <p class="text-[11px] text-slate-400">Ingresos Brutos</p>
-              <p id="close-gross-cop" class="font-bold text-sm sm:text-base text-emerald-400 mt-0.5">$0</p>
+          <!-- Totales en 3 columnas compactas -->
+          <div class="grid grid-cols-3 gap-1 bg-black/25 p-2.5 rounded-xl mb-3.5 text-center w-full">
+            <div class="min-w-0 px-0.5">
+              <p class="text-[10px] text-slate-400 truncate">Bruto</p>
+              <p id="close-gross-cop" class="font-bold text-xs sm:text-sm text-emerald-400 mt-0.5 truncate">$0</p>
             </div>
-            <div class="border-x border-slate-700/70">
-              <p class="text-[11px] text-slate-400">Gastos</p>
-              <p id="close-expenses-cop" class="font-bold text-sm sm:text-base text-rose-400 mt-0.5">$0</p>
+            <div class="border-x border-slate-700/70 min-w-0 px-0.5">
+              <p class="text-[10px] text-slate-400 truncate">Gastos</p>
+              <p id="close-expenses-cop" class="font-bold text-xs sm:text-sm text-rose-400 mt-0.5 truncate">$0</p>
             </div>
-            <div>
-              <p class="text-[11px] text-slate-400">Servicios</p>
-              <p id="close-services-count" class="font-bold text-sm sm:text-base text-sky-300 mt-0.5">0</p>
+            <div class="min-w-0 px-0.5">
+              <p class="text-[10px] text-slate-400 truncate">Servicios</p>
+              <p id="close-services-count" class="font-bold text-xs sm:text-sm text-sky-300 mt-0.5">0</p>
             </div>
           </div>
 
           <!-- Ganancia Neta Grande -->
-          <div class="text-center py-2 mb-4">
-            <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Ganancia Neta Hoy</p>
-            <p id="close-net-cop" class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1">$0</p>
+          <div class="text-center py-1.5 mb-3.5 w-full">
+            <p class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">Ganancia Neta Hoy</p>
+            <p id="close-net-cop" class="text-2xl sm:text-4xl font-black text-white tracking-tight mt-0.5 break-words">$0</p>
             <p id="close-foreign-summary" class="text-xs text-amber-300 font-medium mt-1 hidden"></p>
           </div>
 
-          <!-- Verificador de Bolsillo -->
-          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-3">
-            <p class="text-xs font-semibold text-slate-300">🔍 Verificador de Bolsillo (Cuenta tu efectivo real):</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Efectivo COP en bolsillo</label>
-                <input type="number" id="pocket-cop" oninput="calculatePocketDiff()" placeholder="Ej: 130000" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400">
+          <!-- Verificador de Bolsillo (Apilado verticalmente para cero desborde) -->
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 space-y-2.5 w-full min-w-0">
+            <p class="text-xs font-semibold text-slate-300">🔍 Verificador de Bolsillo (Cuenta tu efectivo):</p>
+            
+            <div class="space-y-2 w-full">
+              <!-- Efectivo COP -->
+              <div class="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-700/80 rounded-xl px-3 py-2">
+                <label for="pocket-cop" class="text-xs font-bold text-slate-300 shrink-0">💵 Efectivo COP:</label>
+                <input type="number" id="pocket-cop" oninput="calculatePocketDiff()" placeholder="Ej: 130000" class="w-full max-w-[160px] min-w-0 bg-transparent text-right text-sm font-extrabold text-white outline-none">
               </div>
-              <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Billetes USD físicos</label>
-                <input type="number" id="pocket-usd" oninput="calculatePocketDiff()" placeholder="Ej: 10" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400">
-              </div>
-              <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Billetes EUR físicos</label>
-                <input type="number" id="pocket-eur" oninput="calculatePocketDiff()" placeholder="Ej: 0" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400">
+
+              <!-- Fila 2 columnas para USD y EUR -->
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <div class="bg-slate-950/60 border border-slate-700/80 rounded-xl px-2.5 py-2 min-w-0">
+                  <label for="pocket-usd" class="text-[10px] font-bold text-slate-400 block mb-0.5">🇺🇸 Billetes USD</label>
+                  <input type="number" id="pocket-usd" oninput="calculatePocketDiff()" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-extrabold text-white outline-none">
+                </div>
+                <div class="bg-slate-950/60 border border-slate-700/80 rounded-xl px-2.5 py-2 min-w-0">
+                  <label for="pocket-eur" class="text-[10px] font-bold text-slate-400 block mb-0.5">🇪🇺 Billetes EUR</label>
+                  <input type="number" id="pocket-eur" oninput="calculatePocketDiff()" placeholder="0" class="w-full min-w-0 bg-transparent text-sm font-extrabold text-white outline-none">
+                </div>
               </div>
             </div>
             
-            <div id="pocket-diff-result" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-950/60 text-slate-300 text-center">
+            <div id="pocket-diff-result" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-950/60 text-slate-300 text-center leading-snug">
               Digita lo que tienes en el bolsillo para comparar con tu ganancia neta.
             </div>
 
-            <button onclick="confirmDayClose()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 rounded-xl shadow-lg shadow-sky-500/25 tap-btn transition text-sm">
+            <button onclick="confirmDayClose()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 px-4 rounded-xl shadow-lg shadow-sky-500/25 tap-btn transition text-sm">
               ✓ Confirmar Cierre del Día
             </button>
           </div>
@@ -359,24 +363,24 @@
     <!-- ========================================================= -->
     <!-- PESTAÑA 2: LIBRO DIARIO (VISTA TIPO EXCEL)                -->
     <!-- ========================================================= -->
-    <section id="tab-libro" class="hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-extrabold text-base">Libro Diario (Formato Excel)</h2>
+    <section id="tab-libro" class="hidden space-y-3.5 w-full min-w-0">
+      <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
+        <div class="min-w-0">
+          <h2 class="font-extrabold text-base truncate">Libro Diario (Formato Excel)</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">Control día por día de ingresos, gastos y turnos</p>
         </div>
-        <div class="flex items-center gap-2">
-          <input type="month" id="ledger-month-picker" onchange="renderLedgerTable()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none">
-          <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5 tap-btn">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input type="month" id="ledger-month-picker" onchange="renderLedgerTable()" class="flex-1 sm:flex-initial min-w-0 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold outline-none">
+          <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 tap-btn shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-            Exportar Excel
+            Excel
           </button>
         </div>
       </div>
 
-      <!-- Tabla tipo Hoja de Cálculo -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+      <!-- Tabla tipo Hoja de Cálculo contenida -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden w-full">
+        <div class="overflow-x-auto w-full">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider">
@@ -405,20 +409,20 @@
     <!-- ========================================================= -->
     <!-- PESTAÑA 3: ESTADÍSTICAS Y CONTABILIDAD                    -->
     <!-- ========================================================= -->
-    <section id="tab-stats" class="hidden space-y-4">
+    <section id="tab-stats" class="hidden space-y-3.5 w-full min-w-0">
       
       <!-- Filtros de Periodo -->
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-base">Estadísticas Financieras</h2>
-          <input type="month" id="stats-month-picker" onchange="renderStats()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
+      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 w-full">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-extrabold text-sm sm:text-base truncate">Estadísticas Financieras</h2>
+          <input type="month" id="stats-month-picker" onchange="renderStats()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-xs font-bold outline-none shrink-0">
         </div>
         
-        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl">
-          <button onclick="setStatsFilter('week')" id="stat-filter-week" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition bg-sky-600 text-white">Esta Semana</button>
-          <button onclick="setStatsFilter('q1')" id="stat-filter-q1" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Quincena 1</button>
-          <button onclick="setStatsFilter('q2')" id="stat-filter-q2" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Quincena 2</button>
-          <button onclick="setStatsFilter('month')" id="stat-filter-month" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Mes Completo</button>
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl w-full">
+          <button onclick="setStatsFilter('week')" id="stat-filter-week" class="stat-filter-btn py-2 px-1 rounded-lg text-[11px] font-bold transition bg-sky-600 text-white truncate">Semana</button>
+          <button onclick="setStatsFilter('q1')" id="stat-filter-q1" class="stat-filter-btn py-2 px-1 rounded-lg text-[11px] font-bold transition text-slate-600 dark:text-slate-400 truncate">Quincena 1</button>
+          <button onclick="setStatsFilter('q2')" id="stat-filter-q2" class="stat-filter-btn py-2 px-1 rounded-lg text-[11px] font-bold transition text-slate-600 dark:text-slate-400 truncate">Quincena 2</button>
+          <button onclick="setStatsFilter('month')" id="stat-filter-month" class="stat-filter-btn py-2 px-1 rounded-lg text-[11px] font-bold transition text-slate-600 dark:text-slate-400 truncate">Mes</button>
         </div>
         <p id="stats-period-label" class="text-xs text-slate-500 dark:text-slate-400 text-center font-medium"></p>
       </div>
@@ -483,15 +487,17 @@
     <!-- ========================================================= -->
     <!-- PESTAÑA 4: TURNOS, CALENDARIO Y EDITOR DE PATRÓN          -->
     <!-- ========================================================= -->
-    <section id="tab-turnos" class="hidden space-y-4">
+    <section id="tab-turnos" class="hidden space-y-3.5 w-full min-w-0">
       
       <!-- Controles del Calendario -->
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-extrabold text-base">Calendario de Turnos</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Toca cualquier día para editarlo puntualmente</p>
+      <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 w-full">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="font-extrabold text-base truncate">Calendario de Turnos</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Toca un día para editarlo</p>
           </div>
+          <input type="month" id="calendar-month-picker" onchange="renderCalendar()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold outline-none shrink-0">
+        </div>
           <input type="month" id="calendar-month-picker" onchange="renderCalendar()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none">
         </div>
 
@@ -569,9 +575,9 @@
   </main>
 
   <!-- NAVEGACIÓN INFERIOR FIJA (MOBILE-FIRST) -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 shadow-2xl">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
-      <button onclick="switchTab('hoy')" id="nav-hoy" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-500 bg-sky-500/10 font-bold transition">
+  <nav class="fixed bottom-0 inset-x-0 z-30 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 shadow-2xl">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1 w-full">
+      <button onclick="switchTab('hoy')" id="nav-hoy" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-sky-500 bg-sky-500/10 font-bold transition min-w-0">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
         <span class="text-[11px]">Hoy / Caja</span>
       </button>
@@ -1878,27 +1884,60 @@
     // =========================================================================
     // 11. INICIALIZACIÓN DE LA APLICACIÓN Y MANIFIESTO PWA
     // =========================================================================
+    // 11. INICIALIZACIÓN DE LA APLICACIÓN Y MANIFIESTO PWA CON LOGO ASOEQUITUR
+    // =========================================================================
     function initPWAManifest() {
-      try {
-        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M156 96c0-5.2-4.2-9.6-9.4-10L108 82.5 78 37.5H66l15 45-31.5 3-12-16.5h-9l7.5 27-7.5 27h9l12-16.5 31.5 3-15 45h12l30-45 38.6-3.5c5.2-.4 9.4-4.8 9.4-10z'/%3E%3C/svg%3E";
-        const manifest = {
-          name: 'AeroControl Pro - Equipajero',
-          short_name: 'AeroControl',
-          description: 'Contabilidad diaria y turnos rotativos de aeropuerto',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#090d16',
-          theme_color: '#0f172a',
-          icons: [
-            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
-      } catch (e) {
-        console.warn('No se pudo inicializar manifiesto PWA:', e);
+      const fallbackIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Ccircle cx='96' cy='96' r='92' fill='%230369a1'/%3E%3Ctext x='96' y='105' font-family='sans-serif' font-weight='bold' font-size='28' fill='white' text-anchor='middle'%3EASOEQUITUR%3C/text%3E%3C/svg%3E";
+
+      function applyManifestWithIcon(iconDataUrl) {
+        try {
+          const fav = document.getElementById('favicon-link');
+          const apple = document.getElementById('apple-icon-link');
+          if (fav) fav.href = iconDataUrl;
+          if (apple) apple.href = iconDataUrl;
+
+          const manifest = {
+            name: 'AeroControl Pro - ASOEQUITUR',
+            short_name: 'AeroControl',
+            description: 'Contabilidad diaria y turnos rotativos ASOEQUITUR',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#090d16',
+            theme_color: '#0f172a',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+        } catch (e) {
+          console.warn('Error generando manifiesto PWA:', e);
+        }
       }
+
+      // Convertir el logo 1005705220.png a PNG cuadrado 512x512 vía Canvas para que Chrome y Safari lo acepten como ícono nativo al instalar
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngDataUrl = canvas.toDataURL('image/png');
+          applyManifestWithIcon(pngDataUrl);
+        } catch (err) {
+          applyManifestWithIcon('1005705220.png');
+        }
+      };
+      img.onerror = function() {
+        applyManifestWithIcon(fallbackIcon);
+      };
+      img.src = '1005705220.png';
     }
 
     window.addEventListener('DOMContentLoaded', () => {

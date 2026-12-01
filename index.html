@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AeroControl" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M104 64c0-3.5-2.8-6.4-6.3-6.7L72 55 52 25h-8l10 30-21 2-8-11h-6l5 18-5 18h6l8-11 21 2-10 30h8l20-30 25.7-2.3c3.5-.3 6.3-3.2 6.3-6.7z'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M104 64c0-3.5-2.8-6.4-6.3-6.7L72 55 52 25h-8l10 30-21 2-8-11h-6l5 18-5 18h6l8-11 21 2-10 30h8l20-30 25.7-2.3c3.5-.3 6.3-3.2 6.3-6.7z'/%3E%3C/svg%3E" />
+  <link rel="manifest" id="pwa-manifest" />
+  <title>AeroControl Pro | Gestión de Equipajero</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            slate: {
+              850: '#151e32',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Ocultar flechas en inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
+
+  <!-- TOAST NOTIFICATION (Reemplazo elegante de alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- MODAL GENÉRICO (Confirmaciones / Edición puntual / Backup) -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-2xl transform transition-all">
+      <!-- Contenido dinámico -->
+    </div>
+  </div>
+
+  <!-- HEADER SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+          <!-- Icono Avión/Maleta SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base tracking-tight leading-none">AeroControl <span class="text-sky-500">Pro</span></h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Gestión & Turnos Aeropuerto</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Botón Backup -->
+        <button onclick="openBackupModal()" title="Respaldo de datos" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+          </svg>
+        </button>
+        <!-- Toggle Tema Claro/Oscuro -->
+        <button onclick="toggleTheme()" title="Cambiar tema" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: REGISTRO HOY (OPERACIÓN RÁPIDA Y CIERRE)       -->
+    <!-- ========================================================= -->
+    <section id="tab-hoy" class="space-y-4">
+      
+      <!-- Selector de Fecha Rápido -->
+      <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <button onclick="changeSelectedDate(-1)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+        </button>
+        
+        <div class="flex flex-col items-center">
+          <div class="flex items-center gap-2">
+            <input type="date" id="active-date-picker" onchange="setSelectedDate(this.value)" class="bg-transparent font-bold text-sm sm:text-base text-center focus:outline-none cursor-pointer" />
+          </div>
+          <span id="active-date-human" class="text-xs text-slate-500 dark:text-slate-400 capitalize font-medium">Cargando fecha...</span>
+        </div>
+
+        <button onclick="changeSelectedDate(1)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+        </button>
+      </div>
+
+      <!-- Banner del Turno de Hoy y Adelanto de Mañana -->
+      <div id="today-shift-banner" class="rounded-2xl p-4 border shadow-sm transition-all">
+        <!-- Renderizado dinámico por JS -->
+      </div>
+
+      <!-- Barra de Asistencia + Tasa de Cambio -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Control de Asistencia -->
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Asistencia del día</p>
+            <p id="attendance-status-text" class="text-sm font-semibold text-emerald-500 mt-0.5">Asistí / Trabajando</p>
+          </div>
+          <button id="btn-toggle-absent" onclick="toggleAbsentDay()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition tap-btn">
+            Marcar "No asistí"
+          </button>
+        </div>
+
+        <!-- Tasa de Cambio Rápida -->
+        <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <button onclick="toggleRatesPanel()" class="w-full flex items-center justify-between text-left">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tasas Divisas (Hoy)</p>
+              <p id="rates-summary-text" class="text-xs font-semibold text-sky-500 mt-0.5">USD: $4.100 | EUR: $4.450</p>
+            </div>
+            <span class="text-xs bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg font-semibold">Ajustar ▾</span>
+          </button>
+          <div id="rates-panel" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-500 block mb-1">1 USD en COP</label>
+              <input type="number" id="rate-usd" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 block mb-1">1 EUR en COP</label>
+              <input type="number" id="rate-eur" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 block mb-1">1 CAD en COP</label>
+              <input type="number" id="rate-cad" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-500 block mb-1">1 CLP en COP</label>
+              <input type="number" step="0.1" id="rate-clp" onchange="updateRates()" class="w-full bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONA DE REGISTRO RÁPIDO (Se deshabilita si marcó "No asistí") -->
+      <div id="active-operations-wrapper" class="space-y-4">
+        
+        <!-- PANEL TAP & GO DE PROPINAS / SERVICIOS -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-sm uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Registrar Servicio (Propina)
+            </h2>
+            <span id="service-counter-badge" class="text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-full">0 servicios hoy</span>
+          </div>
+
+          <!-- Selector de Divisa -->
+          <div class="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl mb-3">
+            <button onclick="selectCurrency('COP')" id="curr-btn-COP" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition bg-emerald-600 text-white shadow">COP ($)</button>
+            <button onclick="selectCurrency('USD')" id="curr-btn-USD" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400">USD ($)</button>
+            <button onclick="selectCurrency('EUR')" id="curr-btn-EUR" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400">EUR (€)</button>
+            <button onclick="selectCurrency('OTHER')" id="curr-btn-OTHER" class="curr-tab py-2 rounded-lg text-xs font-extrabold transition text-slate-600 dark:text-slate-400">CAD/CLP</button>
+          </div>
+
+          <!-- Botones Rápidos Dinámicos según Divisa -->
+          <div id="quick-amounts-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-3">
+            <!-- Se llena por JS -->
+          </div>
+
+          <!-- Selector extra si es OTHER (CAD / CLP) -->
+          <div id="other-currency-selector" class="hidden mb-3 grid grid-cols-2 gap-2">
+            <button onclick="setSubCurrency('CAD')" id="subcurr-CAD" class="py-2 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-sky-500 font-bold text-xs">🇨🇦 Dólar Canadiense (CAD)</button>
+            <button onclick="setSubCurrency('CLP')" id="subcurr-CLP" class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-500 font-bold text-xs">🇨🇱 Peso Chileno (CLP)</button>
+          </div>
+
+          <!-- Campo Libre para Otro Valor -->
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <span id="custom-curr-prefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+              <input type="number" id="custom-tip-input" placeholder="Otro valor..." class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-3 py-3 text-base font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <button onclick="addCustomService()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/20 tap-btn transition flex items-center gap-1.5">
+              <span>+ Agregar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL DE GASTOS DEL DÍA -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-sm uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Registrar Gasto del Turno (COP)
+            </h2>
+        <!-- PANEL DE GASTOS DEL DÍA (COMPACTO CON LISTA DESPLEGABLE) -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Registrar Gasto (COP)
+            </h2>
+            <span class="text-[11px] text-slate-400 font-medium">Descuenta del cierre</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2">
+            <!-- Selector Desplegable Limpio -->
+            <div class="col-span-7 sm:col-span-5">
+              <div class="relative">
+                <select id="expense-category" class="w-full appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="Comida / Bebida">🍽️ Comida / Bebida</option>
+                  <option value="Transporte / Parqueadero">🚌 Transporte / Parq.</option>
+                  <option value="Pago de Seguridad Social">🏥 Pago de Seguridad Social</option>
+                  <option value="Cuota de Administración / Asociación">🏢 Cuota de Admin. / Asociación</option>
+                  <option value="Otro gasto">🧾 Otro gasto</option>
+                </select>
+                <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">▾</span>
+              </div>
+            </div>
+
+            <!-- Monto COP -->
+            <div class="col-span-5 sm:col-span-4 relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">$</span>
+              <input type="number" id="expense-amount" placeholder="Monto" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-6 pr-2.5 py-2.5 text-xs sm:text-sm font-bold focus:ring-2 focus:ring-rose-500 outline-none" />
+            </div>
+
+            <!-- Botón Registrar -->
+            <button onclick="addExpense()" class="col-span-12 sm:col-span-3 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-3 rounded-xl shadow-md shadow-rose-600/20 tap-btn transition text-xs sm:text-sm">
+              - Registrar Gasto
+            </button>
+          </div>
+
+          <!-- Nota Opcional Compacta -->
+          <input type="text" id="expense-note" placeholder="Nota corta opcional (ej: Planilla salud, almuerzo, cuota...)" class="w-full bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-300 outline-none focus:ring-1 focus:ring-rose-500" />
+        </div>
+
+        <!-- LISTA CRONOLÓGICA DE MOVIMIENTOS DEL DÍA -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-700 dark:text-slate-200">Movimientos Registrados Hoy</h3>
+            <span class="text-xs text-slate-400">Orden cronológico</span>
+          </div>
+          
+          <div id="daily-movements-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+            <!-- Lista dinámica -->
+          </div>
+        </div>
+
+        <!-- CIERRE DE CAJA DIARIO Y VERIFICADOR DE BOLSILLO -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-indigo-950/60 text-white p-5 rounded-2xl border border-slate-700/80 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Resumen & Arqueo</span>
+              <h2 class="text-lg font-extrabold">Cierre de Caja del Día</h2>
+            </div>
+            <span id="day-closed-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+              ✓ Cierre Verificado
+            </span>
+          </div>
+
+          <!-- Totales -->
+          <div class="grid grid-cols-3 gap-2 bg-black/25 p-3 rounded-xl mb-4 text-center">
+            <div>
+              <p class="text-[11px] text-slate-400">Ingresos Brutos</p>
+              <p id="close-gross-cop" class="font-bold text-sm sm:text-base text-emerald-400 mt-0.5">$0</p>
+            </div>
+            <div class="border-x border-slate-700/70">
+              <p class="text-[11px] text-slate-400">Gastos</p>
+              <p id="close-expenses-cop" class="font-bold text-sm sm:text-base text-rose-400 mt-0.5">$0</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Servicios</p>
+              <p id="close-services-count" class="font-bold text-sm sm:text-base text-sky-300 mt-0.5">0</p>
+            </div>
+          </div>
+
+          <!-- Ganancia Neta Grande -->
+          <div class="text-center py-2 mb-4">
+            <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Ganancia Neta Hoy</p>
+            <p id="close-net-cop" class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1">$0</p>
+            <p id="close-foreign-summary" class="text-xs text-amber-300 font-medium mt-1 hidden"></p>
+          </div>
+
+          <!-- Verificador de Bolsillo -->
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 space-y-3">
+            <p class="text-xs font-semibold text-slate-300">🔍 Verificador de Bolsillo (Cuenta tu efectivo real):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Efectivo COP en bolsillo</label>
+                <input type="number" id="pocket-cop" oninput="calculatePocketDiff()" placeholder="Ej: 130000" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400">
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Billetes USD físicos</label>
+                <input type="number" id="pocket-usd" oninput="calculatePocketDiff()" placeholder="Ej: 10" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400">
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Billetes EUR físicos</label>
+                <input type="number" id="pocket-eur" oninput="calculatePocketDiff()" placeholder="Ej: 0" class="w-full bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400">
+              </div>
+            </div>
+            
+            <div id="pocket-diff-result" class="text-xs font-bold px-3 py-2 rounded-lg bg-slate-950/60 text-slate-300 text-center">
+              Digita lo que tienes en el bolsillo para comparar con tu ganancia neta.
+            </div>
+
+            <button onclick="confirmDayClose()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 rounded-xl shadow-lg shadow-sky-500/25 tap-btn transition text-sm">
+              ✓ Confirmar Cierre del Día
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensaje cuando el día está marcado como "No asistí" -->
+      <div id="absent-day-placeholder" class="hidden bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto text-xl">🛌</div>
+        <h3 class="font-bold text-base">Día marcado como "No asistí / Descanso"</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Este día queda registrado en tu Libro Diario sin afectar tu promedio real de ganancias por día trabajado.</p>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: LIBRO DIARIO (VISTA TIPO EXCEL)                -->
+    <!-- ========================================================= -->
+    <section id="tab-libro" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-base">Libro Diario (Formato Excel)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Control día por día de ingresos, gastos y turnos</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="month" id="ledger-month-picker" onchange="renderLedgerTable()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+          <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5 tap-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+            Exportar Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabla tipo Hoja de Cálculo -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider">
+                <th class="py-3 px-3 whitespace-nowrap">Día / Fecha</th>
+                <th class="py-3 px-3 whitespace-nowrap">Muelle</th>
+                <th class="py-3 px-3 whitespace-nowrap">Turno</th>
+                <th class="py-3 px-3 whitespace-nowrap">Estado</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Serv.</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Ingresos</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Gastos</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Neto</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Ir</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-table-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Filas generadas por JS -->
+            </tbody>
+            <tfoot id="ledger-table-foot" class="bg-slate-50 dark:bg-slate-800/60 font-extrabold border-t-2 border-slate-300 dark:border-slate-700">
+              <!-- Totales del mes -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: ESTADÍSTICAS Y CONTABILIDAD                    -->
+    <!-- ========================================================= -->
+    <section id="tab-stats" class="hidden space-y-4">
+      
+      <!-- Filtros de Periodo -->
+      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-base">Estadísticas Financieras</h2>
+          <input type="month" id="stats-month-picker" onchange="renderStats()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none">
+        </div>
+        
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl">
+          <button onclick="setStatsFilter('week')" id="stat-filter-week" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition bg-sky-600 text-white">Esta Semana</button>
+          <button onclick="setStatsFilter('q1')" id="stat-filter-q1" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Quincena 1</button>
+          <button onclick="setStatsFilter('q2')" id="stat-filter-q2" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Quincena 2</button>
+          <button onclick="setStatsFilter('month')" id="stat-filter-month" class="stat-filter-btn py-2 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Mes Completo</button>
+        </div>
+        <p id="stats-period-label" class="text-xs text-slate-500 dark:text-slate-400 text-center font-medium"></p>
+      </div>
+
+      <!-- Tarjetas KPI Principales -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2 bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-lg">
+          <p class="text-xs uppercase tracking-wider font-bold text-emerald-100">Ganancia Neta del Periodo</p>
+          <p id="kpi-net-total" class="text-3xl font-black mt-1">$0</p>
+          <div class="flex items-center gap-4 mt-2 text-xs text-emerald-100 font-medium">
+            <span id="kpi-gross-total">Bruto: $0</span>
+            <span>•</span>
+            <span id="kpi-expenses-total">Gastos: $0</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Promedio / Día Trabajado</p>
+          <p id="kpi-avg-day" class="text-xl font-extrabold text-sky-500 mt-1">$0</p>
+          <p id="kpi-days-worked" class="text-xs text-slate-500 mt-1">0 días trabajados</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Divisas Recogidas</p>
+          <div id="kpi-foreign-currencies" class="mt-1 space-y-0.5 text-sm font-extrabold text-amber-500">
+            <p>$0 USD</p>
+            <p>€0 EUR</p>
+          </div>
+          <p id="kpi-total-services" class="text-xs text-slate-500 mt-1">0 servicios totales</p>
+        </div>
+      </div>
+
+      <!-- Comparativa Muelle Nacional vs Internacional -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+        <h3 class="font-bold text-sm">Rendimiento por Muelle (Par vs Impar)</h3>
+        <div id="dock-comparison-bars" class="space-y-3">
+          <!-- Barras renderizadas por JS -->
+        </div>
+      </div>
+
+      <!-- Desglose de Gastos por Categoría -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">Desglose de Gastos del Periodo</h3>
+          <span id="stats-expenses-count" class="text-xs text-slate-400 font-semibold">0 registros</span>
+        </div>
+        <div id="expense-breakdown-list" class="space-y-2.5">
+          <!-- Desglose renderizado por JS -->
+        </div>
+      </div>
+
+      <!-- Gráfico por Día de la Semana -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+        <h3 class="font-bold text-sm">Ingresos Netos por Día de la Semana</h3>
+        <div id="weekday-chart" class="grid grid-cols-7 gap-1.5 items-end h-36 pt-4 px-1">
+          <!-- Barras verticales CSS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 4: TURNOS, CALENDARIO Y EDITOR DE PATRÓN          -->
+    <!-- ========================================================= -->
+    <section id="tab-turnos" class="hidden space-y-4">
+      
+      <!-- Controles del Calendario -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base">Calendario de Turnos</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Toca cualquier día para editarlo puntualmente</p>
+          </div>
+          <input type="month" id="calendar-month-picker" onchange="renderCalendar()" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+        </div>
+
+        <!-- Leyenda de Códigos de Color -->
+        <div class="flex flex-wrap gap-2 text-[11px] font-semibold pt-1">
+          <span class="px-2 py-1 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">🔴 Obligatorio</span>
+          <span class="px-2 py-1 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">🔵 Opcional / Voluntario</span>
+          <span class="px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">🟢 Libre (Secuencia opcional)</span>
+          <span class="px-2 py-1 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Par: Nacional | Impar: Inter.</span>
+        </div>
+
+        <!-- Cabecera Días Semana -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pt-2">
+          <div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div><div>DOM</div>
+        </div>
+
+        <!-- Cuadrícula del Calendario -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
+          <!-- Días generados por JS -->
+        </div>
+      </div>
+
+      <!-- EDITOR INTERACTIVO DEL PATRÓN DE TURNOS -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border-2 border-indigo-500/40 shadow-lg space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500">Configuración Maestra</span>
+            <h3 class="font-extrabold text-base">Editor de Patrón de Rotación</h3>
+          </div>
+          <button onclick="togglePatternEditor()" id="btn-toggle-editor" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl tap-btn">
+            Abrir Editor ▾
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Si mañana verificas que algún turno de la secuencia cambia, ajústalo aquí y guárdalo de forma permanente. La regla de <strong>Día Par = Nacional / Día Impar = Internacional</strong> se aplica automáticamente.
+        </p>
+
+        <div id="pattern-editor-body" class="hidden space-y-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+          
+          <!-- Fecha de Inicio del Ciclo (Día 1) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div>
+              <label class="text-xs font-bold block mb-1">Fecha Inicio del Ciclo (Día 1):</label>
+              <input type="date" id="pattern-start-date" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold outline-none">
+            </div>
+            <div class="flex flex-col justify-between">
+              <label class="text-xs font-bold block mb-1">Duración del Ciclo:</label>
+              <div class="flex items-center gap-2">
+                <span id="pattern-length-badge" class="bg-indigo-500/15 text-indigo-500 font-extrabold px-3 py-2 rounded-lg text-sm">16 días</span>
+                <button onclick="addPatternStep()" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-lg">+ Agregar Día</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista Editable de Pasos del Ciclo -->
+          <div id="pattern-steps-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+            <!-- Pasos renderizados dinámicamente -->
+          </div>
+
+          <!-- Botones de Guardado / Restaurar -->
+          <div class="flex flex-col sm:flex-row gap-2 pt-2">
+            <button onclick="savePatternSettings()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 rounded-xl shadow-lg shadow-indigo-600/25 tap-btn text-sm">
+              💾 Guardar Patrón Permanente
+            </button>
+            <button onclick="resetDefaultPattern()" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-3 px-4 rounded-xl text-xs">
+              Restaurar Original
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR FIJA (MOBILE-FIRST) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 shadow-2xl">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
+      <button onclick="switchTab('hoy')" id="nav-hoy" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-500 bg-sky-500/10 font-bold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span class="text-[11px]">Hoy / Caja</span>
+      </button>
+
+      <button onclick="switchTab('libro')" id="nav-libro" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0112 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 1.5v-1.5m0 0c0-.621.504-1.125 1.125-1.125m0 0h7.5" /></svg>
+        <span class="text-[11px]">Libro Excel</span>
+      </button>
+
+      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+        <span class="text-[11px]">Estadísticas</span>
+      </button>
+
+      <button onclick="switchTab('turnos')" id="nav-turnos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg>
+        <span class="text-[11px]">Turnos</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- JAVASCRIPT DE LA APLICACIÓN -->
+  <script>
+    // =========================================================================
+    // 1. ESTADO Y CONFIGURACIÓN POR DEFECTO
+    // =========================================================================
+    const STORAGE_KEY = 'aerocontrol_pro_v1';
+
+    // Ciclo de 16 días exacto starting 2026-12-04 (Viernes 4 Dic = Día 1 del ciclo)
+    const DEFAULT_PATTERN = {
+      startDate: '2026-12-04',
+      steps: [
+        { shift: 'Recibida', note: 'Desde 12:00 m.', type: 'obligatorio' },
+        { shift: 'Recibida', note: 'Muelle Inter.', type: 'opcional' },
+        { shift: 'Madrugada', note: 'Turno mañana', type: 'opcional' },
+        { shift: 'Rampa', note: 'Luego muelle >12pm', type: 'opcional' },
+        { shift: 'Rampa', note: 'Turno obligatorio', type: 'obligatorio' },
+        { shift: 'Recibida', note: '11:00 am', type: 'opcional' },
+        { shift: 'Madrugada', note: 'Turno mañana', type: 'opcional' },
+        { shift: 'Rampa', note: 'Luego muelle >12pm', type: 'opcional' },
+        { shift: 'Trasnocho', note: 'Turno noche', type: 'obligatorio' },
+        { shift: 'Trasnocho', note: 'Muelle Inter.', type: 'opcional' },
+        { shift: 'Madrugada', note: 'Turno mañana', type: 'opcional' },
+        { shift: 'Recibida', note: '11:00 am', type: 'opcional' },
+        { shift: 'Libre', note: 'Secuencia: Recibida', type: 'libre' },
+        { shift: 'Libre', note: 'Secuencia: Recibida', type: 'libre' },
+        { shift: 'Libre', note: 'Secuencia: Madrugada', type: 'libre' },
+        { shift: 'Libre', note: 'Secuencia: Rampa', type: 'libre' }
+      ]
+    };
+
+    const DEFAULT_RATES = {
+      USD: 4100,
+      EUR: 4450,
+      CAD: 2950,
+      CLP: 4.3
+    };
+
+    let appState = {
+      theme: 'dark',
+      rates: { ...DEFAULT_RATES },
+      pattern: JSON.parse(JSON.stringify(DEFAULT_PATTERN)),
+      manualOverrides: {}, // { 'YYYY-MM-DD': { shift, note, type } }
+      records: {} // { 'YYYY-MM-DD': { absent: bool, closed: bool, services: [], expenses: [], pocket: { cop, usd, eur } } }
+    };
+
+    // Variables de UI activas
+    let selectedDateStr = getLocalTodayStr();
+    let activeCurrency = 'COP';
+    let activeSubCurrency = 'CAD';
+    let activeStatsFilter = 'week';
+    let draftPattern = null;
+
+    // =========================================================================
+    // 2. UTILIDADES DE FECHA Y FORMATO
+    // =========================================================================
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatCOP(amount) {
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(Math.round(amount || 0));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-sky-600 text-white border-sky-400'
+      };
+      toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center justify-between transition-all transform translate-y-0 opacity-100`;
+      toast.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 3. PERSISTENCIA (LOCALSTORAGE)
+    // =========================================================================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            rates: { ...DEFAULT_RATES, ...(parsed.rates || {}) },
+            pattern: parsed.pattern && parsed.pattern.steps ? parsed.pattern : JSON.parse(JSON.stringify(DEFAULT_PATTERN)),
+            manualOverrides: parsed.manualOverrides || {},
+            records: parsed.records || {}
+          };
+        }
+      } catch (e) {
+        console.error('Error cargando datos:', e);
+      }
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Error al guardar en memoria local', 'error');
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (appState.theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    // =========================================================================
+    // 4. LÓGICA DE TURNOS Y PATRÓN (PAR=NACIONAL / IMPAR=INTERNACIONAL)
+    // =========================================================================
+    function getShiftInfoForDate(dateStr) {
+      const dateObj = parseLocalDate(dateStr);
+      const dayOfMonth = dateObj.getDate();
+      // Regla fundamental: Días pares = Nacional, Días impares = Internacional
+      const isEven = dayOfMonth % 2 === 0;
+      const dock = isEven ? 'Nacional' : 'Internacional';
+      const parityLabel = isEven ? 'Día Par' : 'Día Impar';
+
+      // Revisar si hay edición manual puntual para esa fecha
+      if (appState.manualOverrides[dateStr]) {
+        const ov = appState.manualOverrides[dateStr];
+        return {
+          dock,
+          parityLabel,
+          shift: ov.shift,
+          note: ov.note || '',
+          type: ov.type || 'opcional',
+          isManual: true
+        };
+      }
+
+      // Calcular posición dentro del ciclo configurado
+      const startObj = parseLocalDate(appState.pattern.startDate);
+      const diffTime = dateObj.getTime() - startObj.getTime();
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+      const len = appState.pattern.steps.length || 1;
+      const cycleIndex = ((diffDays % len) + len) % len;
+      const step = appState.pattern.steps[cycleIndex];
+
+      return {
+        dock,
+        parityLabel,
+        shift: step.shift,
+        note: step.note || '',
+        type: step.type || 'opcional',
+        cycleDay: cycleIndex + 1,
+        isManual: false
+      };
+    }
+
+    function getDayRecord(dateStr) {
+      if (!appState.records[dateStr]) {
+        appState.records[dateStr] = {
+          absent: false,
+          closed: false,
+          services: [],
+          expenses: [],
+          pocket: { cop: '', usd: '', eur: '' }
+        };
+      }
+      return appState.records[dateStr];
+    }
+
+    // =========================================================================
+    // 5. NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      ['hoy', 'libro', 'stats', 'turnos'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${t}`);
+        btn.classList.remove('text-sky-500', 'bg-sky-500/10', 'font-bold');
+        btn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-semibold');
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.add('text-sky-500', 'bg-sky-500/10', 'font-bold');
+      activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-semibold');
+
+      if (tabName === 'hoy') renderTodayView();
+      if (tabName === 'libro') renderLedgerTable();
+      if (tabName === 'stats') renderStats();
+      if (tabName === 'turnos') renderCalendar();
+    }
+
+    // =========================================================================
+    // 6. PESTAÑA 1: OPERACIÓN DIARIA Y CIERRE DE CAJA
+    // =========================================================================
+    function setSelectedDate(newDateStr) {
+      if (!newDateStr) return;
+      selectedDateStr = newDateStr;
+      renderTodayView();
+    }
+
+    function changeSelectedDate(deltaDays) {
+      const d = parseLocalDate(selectedDateStr);
+      d.setDate(d.getDate() + deltaDays);
+      selectedDateStr = formatDateStr(d);
+      renderTodayView();
+    }
+
+    function toggleRatesPanel() {
+      document.getElementById('rates-panel').classList.toggle('hidden');
+    }
+
+    function updateRates() {
+      appState.rates.USD = parseFloat(document.getElementById('rate-usd').value) || DEFAULT_RATES.USD;
+      appState.rates.EUR = parseFloat(document.getElementById('rate-eur').value) || DEFAULT_RATES.EUR;
+      appState.rates.CAD = parseFloat(document.getElementById('rate-cad').value) || DEFAULT_RATES.CAD;
+      appState.rates.CLP = parseFloat(document.getElementById('rate-clp').value) || DEFAULT_RATES.CLP;
+      saveState();
+      renderTodayView();
+      showToast('Tasas de cambio actualizadas');
+    }
+
+    function selectCurrency(curr) {
+      activeCurrency = curr;
+      document.querySelectorAll('.curr-tab').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+      const activeBtn = document.getElementById(`curr-btn-${curr}`);
+      activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+
+      const otherSelector = document.getElementById('other-currency-selector');
+      if (curr === 'OTHER') {
+        otherSelector.classList.remove('hidden');
+      } else {
+        otherSelector.classList.add('hidden');
+      }
+
+      renderQuickAmountButtons();
+    }
+
+    function setSubCurrency(sub) {
+      activeSubCurrency = sub;
+      const btnCad = document.getElementById('subcurr-CAD');
+      const btnClp = document.getElementById('subcurr-CLP');
+      if (sub === 'CAD') {
+        btnCad.className = 'py-2 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-sky-500 font-bold text-xs';
+        btnClp.className = 'py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-500 font-bold text-xs';
+      } else {
+        btnClp.className = 'py-2 rounded-xl border-2 border-sky-500 bg-sky-500/10 text-sky-500 font-bold text-xs';
+        btnCad.className = 'py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-500 font-bold text-xs';
+      }
+      renderQuickAmountButtons();
+    }
+
+    function renderQuickAmountButtons() {
+      const grid = document.getElementById('quick-amounts-grid');
+      const prefix = document.getElementById('custom-curr-prefix');
+      grid.innerHTML = '';
+
+      if (activeCurrency === 'COP') {
+        prefix.textContent = '$';
+        const values = [20000, 25000, 30000, 40000, 50000, 60000, 100000];
+        values.forEach(val => {
+          const btn = document.createElement('button');
+          btn.className = 'tap-btn bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:border-emerald-500 border border-slate-200 dark:border-slate-700 rounded-xl py-3 px-2 font-extrabold text-sm text-slate-800 dark:text-slate-100 transition';
+          btn.textContent = `$${(val / 1000)}k`;
+          btn.onclick = () => addService(val, 'COP');
+          grid.appendChild(btn);
+        });
+      } else if (activeCurrency === 'USD' || activeCurrency === 'EUR') {
+        const symbol = activeCurrency === 'USD' ? '$' : '€';
+        prefix.textContent = symbol;
+        const values = [5, 10, 15, 20, 30, 40];
+        values.forEach(val => {
+          const btn = document.createElement('button');
+          btn.className = 'tap-btn bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl py-3 px-2 font-extrabold text-sm text-amber-600 dark:text-amber-400 transition';
+          btn.textContent = `${symbol}${val} ${activeCurrency}`;
+          btn.onclick = () => addService(val, activeCurrency);
+          grid.appendChild(btn);
+        });
+      } else {
+        // OTHER (CAD / CLP)
+        prefix.textContent = activeSubCurrency === 'CAD' ? 'C$' : '$';
+        const values = activeSubCurrency === 'CAD' ? [5, 10, 20, 50] : [5000, 10000, 20000];
+        values.forEach(val => {
+          const btn = document.createElement('button');
+          btn.className = 'tap-btn bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-xl py-3 px-2 font-extrabold text-xs text-sky-600 dark:text-sky-400 transition';
+          btn.textContent = `${val} ${activeSubCurrency}`;
+          btn.onclick = () => addService(val, activeSubCurrency);
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function addCustomService() {
+      const input = document.getElementById('custom-tip-input');
+      const val = parseFloat(input.value);
+      if (!val || val <= 0) {
+        showToast('Ingresa un monto válido', 'error');
+        return;
+      }
+      const currencyToUse = activeCurrency === 'OTHER' ? activeSubCurrency : activeCurrency;
+      addService(val, currencyToUse);
+      input.value = '';
+    }
+
+    function addService(amount, currency) {
+      const rec = getDayRecord(selectedDateStr);
+      if (rec.absent) {
+        showToast('El día está marcado como "No asistí"', 'error');
+        return;
+      }
+
+      const rate = currency === 'COP' ? 1 : (appState.rates[currency] || 1);
+      const copEquivalent = Math.round(amount * rate);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+      rec.services.push({
+        id: Date.now() + Math.random(),
+        time: timeStr,
+        amount,
+        currency,
+        rate,
+        copEquivalent
+      });
+      rec.closed = false;
+      saveState();
+      renderTodayView();
+      showToast(`+${currency === 'COP' ? formatCOP(amount) : `${amount} ${currency}`} registrado`);
+    }
+
+    function deleteService(id) {
+      const rec = getDayRecord(selectedDateStr);
+      rec.services = rec.services.filter(s => s.id !== id);
+      rec.closed = false;
+      saveState();
+      renderTodayView();
+      showToast('Servicio eliminado', 'info');
+    }
+
+    function addExpense() {
+      const cat = document.getElementById('expense-category').value;
+      const noteInput = document.getElementById('expense-note');
+      const input = document.getElementById('expense-amount');
+      const amount = parseFloat(input.value);
+
+      if (!amount || amount <= 0) {
+        showToast('Ingresa el valor del gasto en COP', 'error');
+        return;
+      }
+
+      const rec = getDayRecord(selectedDateStr);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+
+      rec.expenses.push({
+        id: Date.now() + Math.random(),
+        time: timeStr,
+        category: cat,
+        note: noteInput.value.trim(),
+        amount: Math.round(amount)
+      });
+      rec.closed = false;
+      input.value = '';
+      noteInput.value = '';
+      saveState();
+      renderTodayView();
+      showToast(`Gasto registrado (${cat}): -${formatCOP(amount)}`, 'info');
+    }
+
+    function deleteExpense(id) {
+      const rec = getDayRecord(selectedDateStr);
+      rec.expenses = rec.expenses.filter(e => e.id !== id);
+      rec.closed = false;
+      saveState();
+      renderTodayView();
+    }
+
+    function toggleAbsentDay() {
+      const rec = getDayRecord(selectedDateStr);
+      rec.absent = !rec.absent;
+      saveState();
+      renderTodayView();
+      showToast(rec.absent ? 'Día marcado como No asistí' : 'Día habilitado para trabajar', 'info');
+    }
+
+    function calculatePocketDiff() {
+      const rec = getDayRecord(selectedDateStr);
+      const pCop = parseFloat(document.getElementById('pocket-cop').value) || 0;
+      const pUsd = parseFloat(document.getElementById('pocket-usd').value) || 0;
+      const pEur = parseFloat(document.getElementById('pocket-eur').value) || 0;
+
+      rec.pocket = {
+        cop: document.getElementById('pocket-cop').value,
+        usd: document.getElementById('pocket-usd').value,
+        eur: document.getElementById('pocket-eur').value
+      };
+      saveState();
+
+      const totalGross = rec.services.reduce((acc, s) => acc + s.copEquivalent, 0);
+      const totalExp = rec.expenses.reduce((acc, e) => acc + e.amount, 0);
+      const expectedNetCOP = totalGross - totalExp;
+
+      const pocketTotalCOP = pCop + (pUsd * appState.rates.USD) + (pEur * appState.rates.EUR);
+      const diff = Math.round(pocketTotalCOP - expectedNetCOP);
+
+      const resEl = document.getElementById('pocket-diff-result');
+      if (!rec.pocket.cop && !rec.pocket.usd && !rec.pocket.eur) {
+        resEl.className = 'text-xs font-bold px-3 py-2 rounded-lg bg-slate-950/60 text-slate-300 text-center';
+        resEl.textContent = 'Digita lo que tienes en el bolsillo para comparar con tu ganancia neta.';
+        return;
+      }
+
+      if (Math.abs(diff) < 500) {
+        resEl.className = 'text-xs font-extrabold px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-center';
+        resEl.textContent = `✅ ¡Cuadrado perfecto! Tienes ${formatCOP(pocketTotalCOP)} en total.`;
+      } else if (diff > 0) {
+        resEl.className = 'text-xs font-extrabold px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-center';
+        resEl.textContent = `➕ Te sobran ${formatCOP(diff)} respecto a lo registrado.`;
+      } else {
+        resEl.className = 'text-xs font-extrabold px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-center';
+        resEl.textContent = `⚠️ Te faltan ${formatCOP(Math.abs(diff))} respecto a lo registrado.`;
+      }
+    }
+
+    function confirmDayClose() {
+      const rec = getDayRecord(selectedDateStr);
+      rec.closed = true;
+      saveState();
+      renderTodayView();
+      showToast('¡Cierre de caja guardado y verificado!');
+    }
+
+    function renderTodayView() {
+      // Actualizar inputs de fecha y tasas
+      document.getElementById('active-date-picker').value = selectedDateStr;
+      const dateObj = parseLocalDate(selectedDateStr);
+      const humanDate = dateObj.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('active-date-human').textContent = humanDate;
+
+      document.getElementById('rate-usd').value = appState.rates.USD;
+      document.getElementById('rate-eur').value = appState.rates.EUR;
+      document.getElementById('rate-cad').value = appState.rates.CAD;
+      document.getElementById('rate-clp').value = appState.rates.CLP;
+      document.getElementById('rates-summary-text').textContent = `USD: $${appState.rates.USD.toLocaleString('es-CO')} | EUR: $${appState.rates.EUR.toLocaleString('es-CO')}`;
+
+      // Renderizar Banner del Turno de Hoy y Mañana
+      const shiftToday = getShiftInfoForDate(selectedDateStr);
+      const tomorrowObj = new Date(dateObj);
+      tomorrowObj.setDate(tomorrowObj.getDate() + 1);
+      const shiftTomorrow = getShiftInfoForDate(formatDateStr(tomorrowObj));
+
+      const banner = document.getElementById('today-shift-banner');
+      let bannerStyle = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
+      let badgeHtml = '';
+
+      if (shiftToday.type === 'obligatorio') {
+        bannerStyle = 'bg-rose-500/10 dark:bg-rose-950/30 border-rose-500/40';
+        badgeHtml = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white uppercase">Obligatorio</span>';
+      } else if (shiftToday.type === 'libre') {
+        bannerStyle = 'bg-emerald-500/10 dark:bg-emerald-950/30 border-emerald-500/40';
+        badgeHtml = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white uppercase">Día Libre (Opcional)</span>';
+      } else {
+        bannerStyle = 'bg-sky-500/10 dark:bg-sky-950/30 border-sky-500/40';
+        badgeHtml = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-600 text-white uppercase">Turno Opcional</span>';
+      }
+
+      const dockBadgeColor = shiftToday.dock === 'Nacional'
+        ? 'bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-500/30'
+        : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30';
+
+      banner.className = `rounded-2xl p-4 border shadow-sm transition-all ${bannerStyle}`;
+      banner.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border ${dockBadgeColor}">
+                Muelle ${shiftToday.dock} (${shiftToday.parityLabel})
+              </span>
+              ${badgeHtml}
+            </div>
+            <h2 class="text-xl font-black tracking-tight mt-1">
+              Turno: ${shiftToday.shift}
+              ${shiftToday.note ? `<span class="text-sm font-semibold text-slate-500 dark:text-slate-400">(${shiftToday.note})</span>` : ''}
+            </h2>
+          </div>
+          <button onclick="openSingleDayOverrideModal('${selectedDateStr}')" class="text-xs font-bold text-slate-500 hover:text-sky-500 underline shrink-0">
+            Editar turno
+          </button>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400 font-medium">Mañana toca:</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200">
+            ${shiftTomorrow.dock} • ${shiftTomorrow.shift} (${shiftTomorrow.type.toUpperCase()})
+          </span>
+        </div>
+      `;
+
+      // Estado de Asistencia
+      const rec = getDayRecord(selectedDateStr);
+      const statusText = document.getElementById('attendance-status-text');
+      const toggleBtn = document.getElementById('btn-toggle-absent');
+      const opsWrapper = document.getElementById('active-operations-wrapper');
+      const absentPlaceholder = document.getElementById('absent-day-placeholder');
+
+      if (rec.absent) {
+        statusText.textContent = 'No asistí (Descanso)';
+        statusText.className = 'text-sm font-bold text-amber-500 mt-0.5';
+        toggleBtn.textContent = 'Sí asistí';
+        toggleBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition tap-btn';
+        opsWrapper.classList.add('hidden');
+        absentPlaceholder.classList.remove('hidden');
+      } else {
+        statusText.textContent = 'Asistí / En turno';
+        statusText.className = 'text-sm font-bold text-emerald-500 mt-0.5';
+        toggleBtn.textContent = 'No asistí hoy';
+        toggleBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-amber-500/20 hover:text-amber-500 transition tap-btn';
+        opsWrapper.classList.remove('hidden');
+        absentPlaceholder.classList.add('hidden');
+      }
+
+      // Renderizar lista de movimientos
+      document.getElementById('service-counter-badge').textContent = `${rec.services.length} servicio${rec.services.length === 1 ? '' : 's'} hoy`;
+      const listEl = document.getElementById('daily-movements-list');
+      listEl.innerHTML = '';
+
+      if (rec.services.length === 0 && rec.expenses.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Aún no has registrado servicios ni gastos hoy.</p>`;
+      } else {
+        rec.services.forEach((srv, idx) => {
+          const isForeign = srv.currency !== 'COP';
+          const origLabel = srv.currency === 'COP'
+            ? formatCOP(srv.amount)
+            : `${srv.amount} ${srv.currency} <span class="text-slate-400 font-normal">(≈ ${formatCOP(srv.copEquivalent)})</span>`;
+
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 px-3 py-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60';
+          item.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
+              <div>
+                <p class="text-xs font-extrabold ${isForeign ? 'text-amber-500' : 'text-slate-800 dark:text-slate-100'}">${origLabel}</p>
+                <p class="text-[10px] text-slate-400">${srv.time} • Servicio</p>
+              </div>
+            </div>
+            <button onclick="deleteService(${srv.id})" class="text-slate-400 hover:text-rose-500 p-1.5 rounded-lg transition" title="Eliminar">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          `;
+          listEl.appendChild(item);
+        });
+
+        rec.expenses.forEach(exp => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between bg-rose-500/5 dark:bg-rose-950/20 px-3 py-2.5 rounded-xl border border-rose-500/20';
+          item.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-500 font-extrabold text-xs flex items-center justify-center">-</span>
+              <div>
+                <p class="text-xs font-extrabold text-rose-500">-${formatCOP(exp.amount)}</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">${exp.time} • ${exp.category}${exp.note ? ` (${exp.note})` : ''}</p>
+              </div>
+            </div>
+            <button onclick="deleteExpense(${exp.id})" class="text-slate-400 hover:text-rose-500 p-1.5 rounded-lg transition" title="Eliminar">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          `;
+          listEl.appendChild(item);
+        });
+      }
+
+      // Actualizar Cierre de Caja
+      const totalGross = rec.services.reduce((acc, s) => acc + s.copEquivalent, 0);
+      const totalExp = rec.expenses.reduce((acc, e) => acc + e.amount, 0);
+      const netTotal = totalGross - totalExp;
+
+      document.getElementById('close-gross-cop').textContent = formatCOP(totalGross);
+      document.getElementById('close-expenses-cop').textContent = formatCOP(totalExp);
+      document.getElementById('close-services-count').textContent = rec.services.length;
+      document.getElementById('close-net-cop').textContent = formatCOP(netTotal);
+
+      // Resumen de divisas físicas recogidas hoy
+      const foreignTotals = {};
+      rec.services.forEach(s => {
+        if (s.currency !== 'COP') {
+          foreignTotals[s.currency] = (foreignTotals[s.currency] || 0) + s.amount;
+        }
+      });
+      const foreignKeys = Object.keys(foreignTotals);
+      const foreignSummaryEl = document.getElementById('close-foreign-summary');
+      if (foreignKeys.length > 0) {
+        foreignSummaryEl.classList.remove('hidden');
+        foreignSummaryEl.textContent = 'Incluye en divisa: ' + foreignKeys.map(k => `${foreignTotals[k]} ${k}`).join(' + ');
+      } else {
+        foreignSummaryEl.classList.add('hidden');
+      }
+
+      // Badge cerrado
+      const closedBadge = document.getElementById('day-closed-badge');
+      if (rec.closed) closedBadge.classList.remove('hidden');
+      else closedBadge.classList.add('hidden');
+
+      // Rellenar verificador de bolsillo
+      document.getElementById('pocket-cop').value = rec.pocket?.cop || '';
+      document.getElementById('pocket-usd').value = rec.pocket?.usd || '';
+      document.getElementById('pocket-eur').value = rec.pocket?.eur || '';
+      calculatePocketDiff();
+    }
+
+    // =========================================================================
+    // 7. PESTAÑA 2: LIBRO DIARIO (VISTA TIPO EXCEL Y CSV)
+    // =========================================================================
+    function renderLedgerTable() {
+      const picker = document.getElementById('ledger-month-picker');
+      if (!picker.value) {
+        picker.value = selectedDateStr.slice(0, 7);
+      }
+      const [year, month] = picker.value.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const tbody = document.getElementById('ledger-table-body');
+      tbody.innerHTML = '';
+
+      let monthServices = 0;
+      let monthGross = 0;
+      let monthExp = 0;
+      let monthNet = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dateObj = parseLocalDate(dateStr);
+        const weekdayShort = dateObj.toLocaleDateString('es-CO', { weekday: 'short' });
+        const shiftInfo = getShiftInfoForDate(dateStr);
+        const rec = appState.records[dateStr];
+
+        const hasData = rec && (rec.services.length > 0 || rec.expenses.length > 0 || rec.absent);
+        const srvCount = rec ? rec.services.length : 0;
+        const gross = rec ? rec.services.reduce((a, s) => a + s.copEquivalent, 0) : 0;
+        const exp = rec ? rec.expenses.reduce((a, e) => a + e.amount, 0) : 0;
+        const net = gross - exp;
+
+        if (!rec?.absent) {
+          monthServices += srvCount;
+          monthGross += gross;
+          monthExp += exp;
+          monthNet += net;
+        }
+
+        let statusBadge = '<span class="text-slate-400">Pendiente</span>';
+        if (rec?.absent) {
+          statusBadge = '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold">No asistí</span>';
+        } else if (rec?.closed) {
+          statusBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">Cerrado ✓</span>';
+        } else if (srvCount > 0 || exp > 0) {
+          statusBadge = '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-500 font-bold">En curso</span>';
+        }
+
+        const isToday = dateStr === getLocalTodayStr();
+        const tr = document.createElement('tr');
+        tr.className = `${isToday ? 'bg-sky-500/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} transition`;
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-bold whitespace-nowrap">
+            Día ${d} <span class="text-slate-400 font-normal capitalize">(${weekdayShort})</span>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="font-semibold ${shiftInfo.dock === 'Nacional' ? 'text-indigo-500' : 'text-amber-500'}">${shiftInfo.dock}</span>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="font-semibold">${shiftInfo.shift}</span>
+            ${shiftInfo.type === 'obligatorio' ? '<span class="ml-1 text-[10px] text-rose-500 font-bold">(Obl)</span>' : ''}
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+          <td class="py-2.5 px-3 text-center font-bold">${rec?.absent ? '-' : srvCount}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">${rec?.absent ? '-' : formatCOP(gross)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-rose-500">${rec?.absent ? '-' : formatCOP(exp)}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold">${rec?.absent ? '-' : formatCOP(net)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button onclick="jumpToDate('${dateStr}')" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-sky-500 hover:text-white font-bold transition">
+              Abrir
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('ledger-table-foot').innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-3 text-right uppercase text-[11px]">Total Acumulado Mes:</td>
+          <td class="py-3 px-3 text-center">${monthServices}</td>
+          <td class="py-3 px-3 text-right text-emerald-500">${formatCOP(monthGross)}</td>
+          <td class="py-3 px-3 text-right text-rose-500">${formatCOP(monthExp)}</td>
+          <td class="py-3 px-3 text-right text-sky-500 text-sm">${formatCOP(monthNet)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function jumpToDate(dateStr) {
+      selectedDateStr = dateStr;
+      switchTab('hoy');
+    }
+
+    function exportToCSV() {
+      const picker = document.getElementById('ledger-month-picker');
+      const [year, month] = picker.value.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      let csv = '\uFEFFFecha;Dia;Muelle;Turno;Obligatoriedad;Estado;Servicios;Ingresos_COP;Gastos_COP;Detalle_Gastos;Ganancia_Neta_COP;Detalle_Divisas\n';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const shiftInfo = getShiftInfoForDate(dateStr);
+        const rec = appState.records[dateStr];
+
+        const stateStr = rec?.absent ? 'No asistio' : (rec?.closed ? 'Cerrado' : (rec?.services?.length ? 'Trabajado' : 'Sin registro'));
+        const srvCount = rec && !rec.absent ? rec.services.length : 0;
+        const gross = rec && !rec.absent ? rec.services.reduce((a, s) => a + s.copEquivalent, 0) : 0;
+        const exp = rec && !rec.absent ? rec.expenses.reduce((a, e) => a + e.amount, 0) : 0;
+        const net = gross - exp;
+
+        const expenseNotes = rec && !rec.absent
+          ? rec.expenses.map(e => `${e.category}${e.note ? ' - ' + e.note : ''}: $${e.amount}`).join(' | ')
+          : '';
+
+        const foreignNotes = rec && !rec.absent
+          ? rec.services.filter(s => s.currency !== 'COP').map(s => `${s.amount} ${s.currency}`).join(' + ')
+          : '';
+
+        csv += `${dateStr};Dia ${d};${shiftInfo.dock};${shiftInfo.shift};${shiftInfo.type};${stateStr};${srvCount};${gross};${exp};"${expenseNotes}";${net};"${foreignNotes}"\n`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AeroControl_Contabilidad_${picker.value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Archivo Excel (.CSV) descargado');
+    }
+
+    // =========================================================================
+    // 8. PESTAÑA 3: ESTADÍSTICAS (SEMANAL, QUINCENAL, MENSUAL)
+    // =========================================================================
+    function setStatsFilter(filter) {
+      activeStatsFilter = filter;
+      document.querySelectorAll('.stat-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-600', 'text-white');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+      const active = document.getElementById(`stat-filter-${filter}`);
+      active.classList.add('bg-sky-600', 'text-white');
+      active.classList.remove('text-slate-600', 'dark:text-slate-400');
+      renderStats();
+    }
+
+    function renderStats() {
+      const picker = document.getElementById('stats-month-picker');
+      if (!picker.value) {
+        picker.value = selectedDateStr.slice(0, 7);
+      }
+      const [year, month] = picker.value.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      let dateRange = [];
+      let labelText = '';
+
+      if (activeStatsFilter === 'week') {
+        // Semana actual alrededor de selectedDateStr (Lunes a Domingo)
+        const ref = parseLocalDate(selectedDateStr);
+        const day = ref.getDay();
+        const diffToMon = ref.getDate() - day + (day === 0 ? -6 : 1);
+        const monday = new Date(ref.setDate(diffToMon));
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday);
+          d.setDate(monday.getDate() + i);
+          dateRange.push(formatDateStr(d));
+        }
+        labelText = `Semana del ${dateRange[0]} al ${dateRange[6]}`;
+      } else if (activeStatsFilter === 'q1') {
+        for (let d = 1; d <= 15; d++) {
+          dateRange.push(`${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        labelText = `Primera Quincena (1 al 15 de ${picker.value})`;
+      } else if (activeStatsFilter === 'q2') {
+        for (let d = 16; d <= daysInMonth; d++) {
+          dateRange.push(`${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        labelText = `Segunda Quincena (16 al ${daysInMonth} de ${picker.value})`;
+      } else {
+        for (let d = 1; d <= daysInMonth; d++) {
+          dateRange.push(`${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        labelText = `Mes completo (${picker.value})`;
+      }
+
+      document.getElementById('stats-period-label').textContent = labelText;
+
+      let grossTotal = 0;
+      let expTotal = 0;
+      let daysWorked = 0;
+      let totalServices = 0;
+      let usdTotal = 0;
+      let eurTotal = 0;
+
+      let nacNet = 0, nacDays = 0;
+      let intNet = 0, intDays = 0;
+      const expenseByCategory = {};
+      let expenseCount = 0;
+
+      // Lunes(1) .. Domingo(0)
+      const weekdayTotals = [0, 0, 0, 0, 0, 0, 0];
+
+      dateRange.forEach(dStr => {
+        const rec = appState.records[dStr];
+        const shift = getShiftInfoForDate(dStr);
+        const dObj = parseLocalDate(dStr);
+
+        if (rec && !rec.absent && (rec.services.length > 0 || rec.expenses.length > 0 || rec.closed)) {
+          daysWorked++;
+          const g = rec.services.reduce((a, s) => a + s.copEquivalent, 0);
+          const e = rec.expenses.reduce((a, x) => a + x.amount, 0);
+          const n = g - e;
+
+          grossTotal += g;
+          expTotal += e;
+          totalServices += rec.services.length;
+
+          rec.expenses.forEach(x => {
+            expenseByCategory[x.category] = (expenseByCategory[x.category] || 0) + x.amount;
+            expenseCount++;
+          });
+
+          rec.services.forEach(s => {
+            if (s.currency === 'USD') usdTotal += s.amount;
+            if (s.currency === 'EUR') eurTotal += s.amount;
+          });
+
+          if (shift.dock === 'Nacional') {
+            nacNet += n;
+            nacDays++;
+          } else {
+            intNet += n;
+            intDays++;
+          }
+
+          weekdayTotals[dObj.getDay()] += n;
+        }
+      });
+
+      const netTotal = grossTotal - expTotal;
+      const avgPerDay = daysWorked > 0 ? netTotal / daysWorked : 0;
+
+      document.getElementById('kpi-net-total').textContent = formatCOP(netTotal);
+      document.getElementById('kpi-gross-total').textContent = `Bruto: ${formatCOP(grossTotal)}`;
+      document.getElementById('kpi-expenses-total').textContent = `Gastos: ${formatCOP(expTotal)}`;
+      document.getElementById('kpi-avg-day').textContent = formatCOP(avgPerDay);
+      document.getElementById('kpi-days-worked').textContent = `${daysWorked} día${daysWorked === 1 ? '' : 's'} trabajado${daysWorked === 1 ? '' : 's'}`;
+      document.getElementById('kpi-foreign-currencies').innerHTML = `<p>$${usdTotal} USD</p><p>€${eurTotal} EUR</p>`;
+      document.getElementById('kpi-total-services').textContent = `${totalServices} servicios totales`;
+
+      // Barras Nacional vs Internacional
+      const maxDock = Math.max(nacNet, intNet, 1);
+      const nacPct = Math.max(0, Math.round((nacNet / maxDock) * 100));
+      const intPct = Math.max(0, Math.round((intNet / maxDock) * 100));
+
+      document.getElementById('dock-comparison-bars').innerHTML = `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-indigo-500">Muelle Nacional (Días Pares • ${nacDays}d)</span>
+            <span>${formatCOP(nacNet)}</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: ${nacPct}%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-amber-500">Muelle Internacional (Días Impares • ${intDays}d)</span>
+            <span>${formatCOP(intNet)}</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: ${intPct}%"></div>
+          </div>
+        </div>
+      `;
+
+      // Renderizar Desglose de Gastos por Categoría
+      document.getElementById('stats-expenses-count').textContent = `${expenseCount} gasto${expenseCount === 1 ? '' : 's'}`;
+      const expListEl = document.getElementById('expense-breakdown-list');
+      const expEntries = Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1]);
+
+      if (expEntries.length === 0) {
+        expListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Sin gastos registrados en este periodo.</p>`;
+      } else {
+        expListEl.innerHTML = expEntries.map(([catName, catTotal]) => {
+          const pct = expTotal > 0 ? Math.round((catTotal / expTotal) * 100) : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">${catName}</span>
+                <span class="text-rose-500">${formatCOP(catTotal)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Gráfico de barras por día de la semana (Lun a Dom)
+      const orderedDays = [
+        { label: 'Lun', val: weekdayTotals[1] },
+        { label: 'Mar', val: weekdayTotals[2] },
+        { label: 'Mié', val: weekdayTotals[3] },
+        { label: 'Jue', val: weekdayTotals[4] },
+        { label: 'Vie', val: weekdayTotals[5] },
+        { label: 'Sáb', val: weekdayTotals[6] },
+        { label: 'Dom', val: weekdayTotals[0] }
+      ];
+      const maxWeek = Math.max(...orderedDays.map(d => d.val), 1);
+      const chartContainer = document.getElementById('weekday-chart');
+      chartContainer.innerHTML = '';
+
+      orderedDays.forEach(item => {
+        const heightPct = Math.max(6, Math.round((item.val / maxWeek) * 100));
+        const shortVal = item.val >= 1000 ? `${Math.round(item.val / 1000)}k` : item.val;
+        const col = document.createElement('div');
+        col.className = 'flex flex-col items-center justify-end h-full gap-1';
+        col.innerHTML = `
+          <span class="text-[10px] font-bold text-slate-500">${shortVal}</span>
+          <div class="w-full max-w-[32px] bg-sky-500/20 dark:bg-sky-500/25 rounded-t-lg flex items-end justify-center overflow-hidden" style="height: 85%">
+            <div class="w-full bg-gradient-to-t from-sky-600 to-cyan-400 rounded-t-lg transition-all duration-500" style="height: ${heightPct}%"></div>
+          </div>
+          <span class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">${item.label}</span>
+        `;
+        chartContainer.appendChild(col);
+      });
+    }
+
+    // =========================================================================
+    // 9. PESTAÑA 4: CALENDARIO Y EDITOR DE PATRÓN
+    // =========================================================================
+    function renderCalendar() {
+      const picker = document.getElementById('calendar-month-picker');
+      if (!picker.value) {
+        picker.value = selectedDateStr.slice(0, 7);
+      }
+      const [year, month] = picker.value.split('-').map(Number);
+      const firstDayObj = new Date(year, month - 1, 1);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      // Ajustar para que Lunes sea columna 0 (Domingo = 6)
+      let startWeekday = firstDayObj.getDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      // Celdas vacías iniciales
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'min-h-[68px] rounded-xl bg-slate-50/50 dark:bg-slate-900/30';
+        grid.appendChild(empty);
+      }
+
+      const todayStr = getLocalTodayStr();
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const info = getShiftInfoForDate(dateStr);
+        const rec = appState.records[dateStr];
+
+        let cardColor = 'bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-300';
+        if (info.type === 'obligatorio') {
+          cardColor = 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300';
+        } else if (info.type === 'libre') {
+          cardColor = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
+        }
+
+        const isToday = dateStr === todayStr;
+        const cell = document.createElement('button');
+        cell.onclick = () => openSingleDayOverrideModal(dateStr);
+        cell.className = `min-h-[72px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition tap-btn relative ${cardColor} ${isToday ? 'ring-2 ring-amber-400' : ''}`;
+
+        const dockShort = info.dock === 'Nacional' ? 'NAC' : 'INT';
+        const dockColor = info.dock === 'Nacional' ? 'text-indigo-500' : 'text-amber-500';
+
+        cell.innerHTML = `
+          <div class="w-full flex items-center justify-between">
+            <span class="font-black text-xs text-slate-900 dark:text-white">${d}</span>
+            <span class="text-[9px] font-extrabold ${dockColor}">${dockShort}</span>
+          </div>
+          <div class="mt-1">
+            <p class="text-[10px] font-extrabold leading-tight truncate">${info.shift}</p>
+            ${info.note ? `<p class="text-[8px] opacity-80 truncate">${info.note}</p>` : ''}
+          </div>
+          ${rec?.absent ? '<span class="absolute bottom-1 right-1 text-[9px]">🛌</span>' : ''}
+          ${info.isManual ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-purple-500" title="Editado manualmente"></span>' : ''}
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    // Editor del Patrón Maestro
+    function togglePatternEditor() {
+      const body = document.getElementById('pattern-editor-body');
+      const btn = document.getElementById('btn-toggle-editor');
+      const isHidden = body.classList.contains('hidden');
+
+      if (isHidden) {
+        draftPattern = JSON.parse(JSON.stringify(appState.pattern));
+        renderPatternEditor();
+        body.classList.remove('hidden');
+        btn.textContent = 'Cerrar Editor ▴';
+      } else {
+        body.classList.add('hidden');
+        btn.textContent = 'Abrir Editor ▾';
+      }
+    }
+
+    function renderPatternEditor() {
+      document.getElementById('pattern-start-date').value = draftPattern.startDate;
+      document.getElementById('pattern-length-badge').textContent = `${draftPattern.steps.length} días`;
+
+      const list = document.getElementById('pattern-steps-list');
+      list.innerHTML = '';
+
+      draftPattern.steps.forEach((step, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 grid grid-cols-12 gap-2 items-center';
+        row.innerHTML = `
+          <div class="col-span-2 sm:col-span-1 text-center">
+            <span class="text-xs font-black bg-slate-200 dark:bg-slate-800 px-2 py-1 rounded-lg">D${idx + 1}</span>
+          </div>
+          <div class="col-span-5 sm:col-span-4">
+            <input type="text" value="${step.shift}" onchange="updateDraftStep(${idx}, 'shift', this.value)" placeholder="Turno (Ej: Rampa)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold outline-none">
+          </div>
+          <div class="col-span-5 sm:col-span-3">
+            <input type="text" value="${step.note}" onchange="updateDraftStep(${idx}, 'note', this.value)" placeholder="Nota / Hora" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs outline-none">
+          </div>
+          <div class="col-span-9 sm:col-span-3">
+            <select onchange="updateDraftStep(${idx}, 'type', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold outline-none">
+              <option value="obligatorio" ${step.type === 'obligatorio' ? 'selected' : ''}>🔴 Obligatorio</option>
+              <option value="opcional" ${step.type === 'opcional' ? 'selected' : ''}>🔵 Opcional</option>
+              <option value="libre" ${step.type === 'libre' ? 'selected' : ''}>🟢 Libre</option>
+            </select>
+          </div>
+          <div class="col-span-3 sm:col-span-1 text-right">
+            <button onclick="removeDraftStep(${idx})" class="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg text-xs font-bold" title="Quitar día">✕</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function updateDraftStep(idx, field, value) {
+      draftPattern.steps[idx][field] = value;
+    }
+
+    function addPatternStep() {
+      draftPattern.steps.push({ shift: 'Madrugada', note: '', type: 'opcional' });
+      renderPatternEditor();
+    }
+
+    function removeDraftStep(idx) {
+      if (draftPattern.steps.length <= 1) {
+        showToast('El ciclo debe tener al menos 1 día', 'error');
+        return;
+      }
+      draftPattern.steps.splice(idx, 1);
+      renderPatternEditor();
+    }
+
+    function savePatternSettings() {
+      const startVal = document.getElementById('pattern-start-date').value;
+      if (!startVal) {
+        showToast('Selecciona la fecha de inicio del ciclo', 'error');
+        return;
+      }
+      draftPattern.startDate = startVal;
+      appState.pattern = JSON.parse(JSON.stringify(draftPattern));
+      saveState();
+      renderCalendar();
+      renderTodayView();
+      showToast('¡Patrón de turnos guardado permanentemente!');
+    }
+
+    function resetDefaultPattern() {
+      draftPattern = JSON.parse(JSON.stringify(DEFAULT_PATTERN));
+      appState.pattern = JSON.parse(JSON.stringify(DEFAULT_PATTERN));
+      appState.manualOverrides = {};
+      saveState();
+      renderPatternEditor();
+      renderCalendar();
+      renderTodayView();
+      showToast('Patrón restaurado al original', 'info');
+    }
+
+    // Modal para editar un día puntual en el calendario
+    function openSingleDayOverrideModal(dateStr) {
+      const info = getShiftInfoForDate(dateStr);
+      const modal = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-sky-500">Edición Puntual • ${info.dock} (${info.parityLabel})</span>
+            <h3 class="font-extrabold text-base">Turno del ${dateStr}</h3>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-bold block mb-1">Nombre del Turno</label>
+            <input type="text" id="ov-shift" value="${info.shift}" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold outline-none">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">Horario / Nota</label>
+            <input type="text" id="ov-note" value="${info.note}" placeholder="Ej: 11:00 am" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none">
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1">Condición</label>
+            <select id="ov-type" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold outline-none">
+              <option value="obligatorio" ${info.type === 'obligatorio' ? 'selected' : ''}>🔴 Obligatorio</option>
+              <option value="opcional" ${info.type === 'opcional' ? 'selected' : ''}>🔵 Opcional / Voluntario</option>
+              <option value="libre" ${info.type === 'libre' ? 'selected' : ''}>🟢 Libre</option>
+            </select>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="saveSingleDayOverride('${dateStr}')" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs">
+              Guardar Cambio
+            </button>
+            <button onclick="jumpToDateFromModal('${dateStr}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs">
+              Ir a Caja
+            </button>
+            ${info.isManual ? `<button onclick="clearSingleDayOverride('${dateStr}')" class="bg-slate-200 dark:bg-slate-800 text-xs font-bold px-3 rounded-xl">Quitar</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function saveSingleDayOverride(dateStr) {
+      appState.manualOverrides[dateStr] = {
+        shift: document.getElementById('ov-shift').value || 'Turno',
+        note: document.getElementById('ov-note').value || '',
+        type: document.getElementById('ov-type').value
+      };
+      saveState();
+      closeModal();
+      renderCalendar();
+      renderTodayView();
+      showToast('Turno puntual actualizado');
+    }
+
+    function clearSingleDayOverride(dateStr) {
+      delete appState.manualOverrides[dateStr];
+      saveState();
+      closeModal();
+      renderCalendar();
+      renderTodayView();
+      showToast('Regla automática restaurada', 'info');
+    }
+
+    function jumpToDateFromModal(dateStr) {
+      closeModal();
+      jumpToDate(dateStr);
+    }
+
+    // =========================================================================
+    // 10. RESPALDO DE DATOS (EXPORTAR / IMPORTAR JSON)
+    // =========================================================================
+    function openBackupModal() {
+      const modal = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-base">Copia de Seguridad (Backup)</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">✕</button>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          Toda tu contabilidad y turnos se guardan automáticamente en este celular. Descarga un respaldo periódicamente por si cambias de equipo.
+        </p>
+        <div class="space-y-3">
+          <button onclick="downloadJSONBackup()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs shadow">
+            ⬇️ Descargar Respaldo Completo (.JSON)
+          </button>
+          <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
+            <label class="text-xs font-bold block mb-1.5">Restaurar desde archivo .JSON:</label>
+            <input type="file" accept=".json" onchange="importJSONBackup(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-200 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200">
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function downloadJSONBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AeroControl_Respaldo_${getLocalTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.records && imported.pattern) {
+            appState = imported;
+            saveState();
+            closeModal();
+            renderTodayView();
+            showToast('¡Datos restaurados con éxito!');
+          } else {
+            showToast('Archivo de respaldo no válido', 'error');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal-backdrop');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 11. INICIALIZACIÓN DE LA APLICACIÓN
+    // =========================================================================
+    // 11. INICIALIZACIÓN DE LA APLICACIÓN Y MANIFIESTO PWA
+    // =========================================================================
+    function initPWAManifest() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Cpath fill='%23ffffff' d='M156 96c0-5.2-4.2-9.6-9.4-10L108 82.5 78 37.5H66l15 45-31.5 3-12-16.5h-9l7.5 27-7.5 27h9l12-16.5 31.5 3-15 45h12l30-45 38.6-3.5c5.2-.4 9.4-4.8 9.4-10z'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'AeroControl Pro - Equipajero',
+          short_name: 'AeroControl',
+          description: 'Contabilidad diaria y turnos rotativos de aeropuerto',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#090d16',
+          theme_color: '#0f172a',
+          icons: [
+            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+      } catch (e) {
+        console.warn('No se pudo inicializar manifiesto PWA:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWAManifest();
+      loadState();
+      selectCurrency('COP');
+      renderTodayView();
+    });
+  </script>
+</body>
+</html>
